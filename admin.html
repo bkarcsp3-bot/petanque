@@ -86,10 +86,26 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.8rem;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.82rem;
             color: #94a3b8;
             margin-bottom: 8px;
         }
+        .round-filter-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .round-filter-box select {
+            width: auto;
+            min-width: 190px;
+            background: #0f172a;
+            border-color: #38bdf8;
+            color: #fff;
+            font-weight: bold;
+        }
+
         .rounds-grid {
             flex: 1;
             display: grid;
@@ -167,7 +183,35 @@
             width: auto;
         }
 
-        /* أوضاع الكثافة التلقائية حسب عدد المباريات */
+        /* وضع عرض دور واحد لملء الشاشة */
+        body.single-round .rounds-grid {
+            grid-template-columns: 1fr;
+            height: 100%;
+        }
+        body.single-round .round-box {
+            height: 100%;
+            padding: 12px;
+        }
+        body.single-round .round-header {
+            font-size: 1.15rem;
+            padding: 8px 14px;
+            margin-bottom: 10px;
+        }
+        body.single-round .matches-list {
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 10px;
+        }
+        body.single-round .match-item {
+            padding: 16px 18px;
+            min-height: 76px;
+        }
+        body.single-round .match-teams { font-size: 1.2rem; }
+        body.single-round .match-sub { font-size: 0.95rem; }
+        body.single-round .score-pill { font-size: 1.5rem; padding: 6px 14px; }
+        body.single-round .status-tag { font-size: 0.85rem; padding: 3px 8px; }
+        body.single-round .btn-del { font-size: 0.85rem; padding: 5px 9px; }
+
+        /* أوضاع الكثافة التلقائية عند عرض كل الأدوار */
         body.mode-few .rounds-grid { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
         body.mode-few .round-header { font-size: 1rem; padding: 7px 12px; }
         body.mode-few .matches-list { grid-template-columns: 1fr; }
@@ -239,8 +283,19 @@
 
 <div class="board-wrap">
     <div class="board-meta">
-        <span>النتائج المباشرة حسب الدور</span>
-        <span>عدد المقابلات: <strong id="totalMatchesCount">0</strong> | تحديث كل 3 ثوانٍ</span>
+        <div class="round-filter-box">
+            <span>عرض الدور:</span>
+            <select id="displayRoundFilter" onchange="renderBoard()">
+                <option value="__ALL__">كل الأدوار</option>
+                <option value="الدور الأول">الدور الأول</option>
+                <option value="الدور الثاني">الدور الثاني</option>
+                <option value="ثمن النهائي">ثمن النهائي</option>
+                <option value="ربع النهائي">ربع النهائي</option>
+                <option value="نصف النهائي">نصف النهائي</option>
+                <option value="النهائي">النهائي</option>
+            </select>
+        </div>
+        <span>المعروض: <strong id="visibleMatchesCount">0</strong> / <strong id="totalMatchesCount">0</strong> | تحديث كل 3 ثوانٍ</span>
     </div>
     <div id="matchesContainer" class="rounds-grid">جاري التحميل...</div>
 </div>
@@ -256,8 +311,14 @@
         sessionStorage.setItem("admin_auth", entered);
     }
 
-    function applyDensityMode(count) {
-        document.body.classList.remove("mode-few", "mode-medium", "mode-dense");
+    let latestMatches = [];
+
+    function applyLayoutMode(selectedRound, count) {
+        document.body.classList.remove("single-round", "mode-few", "mode-medium", "mode-dense");
+        if (selectedRound !== "__ALL__") {
+            document.body.classList.add("single-round");
+            return;
+        }
         if (count <= 3) {
             document.body.classList.add("mode-few");
         } else if (count <= 24) {
@@ -291,20 +352,25 @@
         loadMatches();
     }
 
-    async function loadMatches() {
-        const res = await fetch('/api/matches');
-        const matches = await res.json();
-        document.getElementById('totalMatchesCount').innerText = matches.length;
-        applyDensityMode(matches.length);
-
+    function renderBoard() {
+        const selectedRound = document.getElementById('displayRoundFilter').value;
         const container = document.getElementById('matchesContainer');
-        if (!matches.length) {
-            container.innerHTML = "<p style='color:#94a3b8;text-align:center;'>لا توجد مقابلات مبرمجة حالياً.</p>";
+        document.getElementById('totalMatchesCount').innerText = latestMatches.length;
+
+        const filtered = selectedRound === "__ALL__"
+            ? latestMatches
+            : latestMatches.filter(m => (m.round_name || 'عام') === selectedRound);
+
+        document.getElementById('visibleMatchesCount').innerText = filtered.length;
+        applyLayoutMode(selectedRound, filtered.length);
+
+        if (!filtered.length) {
+            container.innerHTML = "<p style='color:#94a3b8;text-align:center;'>لا توجد مقابلات في هذا الاختيار حالياً.</p>";
             return;
         }
 
         const grouped = {};
-        matches.forEach(m => {
+        filtered.forEach(m => {
             const r = m.round_name || 'عام';
             if (!grouped[r]) grouped[r] = [];
             grouped[r].push(m);
@@ -337,6 +403,12 @@
             html += `</div></div>`;
         }
         container.innerHTML = html;
+    }
+
+    async function loadMatches() {
+        const res = await fetch('/api/matches');
+        latestMatches = await res.json();
+        renderBoard();
     }
 
     loadMatches();

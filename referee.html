@@ -6,8 +6,11 @@
     <title>واجهة الحكم - دورة الكرة الحديدية</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: white; margin: 0; padding: 12px; }
-        .top-bar { background: #1e293b; padding: 14px; border-radius: 10px; text-align: center; margin-bottom: 15px; border-bottom: 3px solid #38bdf8; }
-        .match-card { background: #1e293b; border-radius: 12px; padding: 15px; margin-bottom: 15px; border: 1px solid #334155; }
+        .top-bar { background: #1e293b; padding: 12px; border-radius: 10px; text-align: center; margin-bottom: 12px; border-bottom: 3px solid #38bdf8; }
+        .filter-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+        select, input { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1rem; box-sizing: border-box; }
+        .hint { background: #1e293b; border: 1px dashed #475569; color: #94a3b8; text-align: center; padding: 24px 14px; border-radius: 12px; font-size: 0.95rem; }
+        .match-card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 14px; border: 1px solid #334155; }
         .meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: #94a3b8; margin-bottom: 10px; }
         .team-row { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 8px; }
         .team-name { font-weight: bold; font-size: 1rem; max-width: 55%; }
@@ -18,18 +21,24 @@
         .score-val { font-size: 1.5rem; font-weight: bold; min-width: 30px; text-align: center; color: #38bdf8; }
         .actions { display: flex; gap: 8px; margin-top: 10px; }
         .btn-save { flex: 2; background: #0284c7; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; }
-        .btn-finish { flex: 1; background: #475569; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-        .btn-finish.done { background: #16a34a; }
+        .btn-finish { flex: 1; background: #16a34a; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
 
 <div class="top-bar">
     <strong>واجهة الحكم الميداني - بلدية الخيثر</strong>
-    <div style="font-size:0.8rem; color:#94a3b8;">سجل النقاط واضغط "تحديث النتيجة"</div>
+    <div style="font-size:0.8rem; color:#94a3b8;">اختر الملعب أو ابحث باسم ثلاثية لعرض المباريات الجارية</div>
 </div>
 
-<div id="refMatches">جاري تحميل المقابلات...</div>
+<div class="filter-box">
+    <select id="pitchFilter" onchange="renderMatches()">
+        <option value="">-- اختر الملعب --</option>
+    </select>
+    <input type="text" id="teamSearch" placeholder="أو ابحث باسم ثلاثية..." oninput="renderMatches()">
+</div>
+
+<div id="refMatches"></div>
 
 <script>
     const requiredPin = "{{ pin }}";
@@ -46,8 +55,21 @@
 
     async function fetchMatches() {
         const res = await fetch('/api/matches');
-        matchesData = await res.json();
+        const all = await res.json();
+        matchesData = all.filter(m => m.status !== 'منتهية');
+        updatePitchOptions();
         renderMatches();
+    }
+
+    function updatePitchOptions() {
+        const select = document.getElementById('pitchFilter');
+        const currentVal = select.value;
+        const pitches = [...new Set(matchesData.map(m => (m.pitch_number || '').trim()).filter(Boolean))];
+        select.innerHTML = '<option value="">-- اختر الملعب --</option>' +
+            pitches.map(p => `<option value="${p}">${p}</option>`).join('');
+        if (pitches.includes(currentVal)) {
+            select.value = currentVal;
+        }
     }
 
     function changeScore(id, team, delta) {
@@ -62,8 +84,7 @@
     async function sendUpdate(id, markFinished = false) {
         const m = matchesData.find(x => x.id === id);
         if (!m) return;
-        const newStatus = markFinished ? (m.status === 'منتهية' ? 'جارية' : 'منتهية') : m.status;
-        m.status = newStatus;
+        const newStatus = markFinished ? 'منتهية' : 'جارية';
 
         await fetch(`/api/matches/update/${id}`, {
             method: 'POST',
@@ -74,17 +95,41 @@
                 status: newStatus
             })
         });
-        renderMatches();
+
+        if (markFinished) {
+            matchesData = matchesData.filter(x => x.id !== id);
+            updatePitchOptions();
+            renderMatches();
+        } else {
+            m.status = newStatus;
+        }
     }
 
     function renderMatches() {
+        const selectedPitch = document.getElementById('pitchFilter').value.trim();
+        const query = document.getElementById('teamSearch').value.trim().toLowerCase();
         const container = document.getElementById('refMatches');
-        if (!matchesData.length) {
-            container.innerHTML = "<p style='text-align:center;'>لا توجد مقابلات حالياً.</p>";
+
+        if (!selectedPitch && !query) {
+            container.innerHTML = '<div class="hint">يرجى اختيار ملعب من القائمة أو كتابة اسم ثلاثية في البحث لإظهار المقابلات.</div>';
             return;
         }
-        container.innerHTML = matchesData.map(m => `
-            <div class="match-card" style="opacity: ${m.status === 'منتهية' ? '0.75' : '1'}">
+
+        const filtered = matchesData.filter(m => {
+            const matchPitch = !selectedPitch || (m.pitch_number || '').trim() === selectedPitch;
+            const matchTeam = !query ||
+                (m.team1_name || '').toLowerCase().includes(query) ||
+                (m.team2_name || '').toLowerCase().includes(query);
+            return matchPitch && matchTeam;
+        });
+
+        if (!filtered.length) {
+            container.innerHTML = '<div class="hint">لا توجد مقابلات جارية مطابقة لاختيارك حالياً.</div>';
+            return;
+        }
+
+        container.innerHTML = filtered.map(m => `
+            <div class="match-card">
                 <div class="meta">
                     <span>${m.round_name} | <strong>${m.pitch_number}</strong></span>
                     <span>${m.status}</span>
@@ -107,15 +152,14 @@
                 </div>
                 <div class="actions">
                     <button class="btn-save" onclick="sendUpdate(${m.id}, false)">إرسال النتيجة للأدمن</button>
-                    <button class="btn-finish ${m.status === 'منتهية' ? 'done' : ''}" onclick="sendUpdate(${m.id}, true)">
-                        ${m.status === 'منتهية' ? 'منتهية ✓' : 'إنهاء'}
-                    </button>
+                    <button class="btn-finish" onclick="sendUpdate(${m.id}, true)">إنهاء المقابلة</button>
                 </div>
             </div>
         `).join('');
     }
 
     fetchMatches();
+    setInterval(fetchMatches, 8000);
 </script>
 </body>
 </html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الثلاثيات - دورة الكرة الحديدية بلدية الخيثر</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 14px; }
+        .top { background: #1e293b; padding: 14px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; border-bottom: 3px solid #38bdf8; }
+        .top h1 { margin: 0; font-size: 1.15rem; }
+        .nav-link { background: #0284c7; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 0.9rem; }
+        .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 1200px; margin: 0 auto; }
+        @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+        h2 { margin: 0 0 10px 0; font-size: 1rem; color: #38bdf8; }
+        textarea { width: 100%; min-height: 220px; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.95rem; box-sizing: border-box; resize: vertical; }
+        button { width: 100%; padding: 11px; margin-top: 10px; border: none; border-radius: 8px; font-weight: bold; font-size: 0.95rem; cursor: pointer; }
+        .btn-save { background: #16a34a; color: #fff; }
+        .btn-clear { background: #dc2626; color: #fff; margin-top: 8px; }
+        .list-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+        .team-item { background: #0f172a; border: 1px solid #334155; padding: 8px 12px; border-radius: 8px; display: flex; justify-content: space-between; font-size: 0.9rem; }
+        .count { color: #94a3b8; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+<div class="top">
+    <div>
+        <h1>إدخال الثلاثيات - بلدية الخيثر (12 ديسمبر 2026)</h1>
+        <small style="color:#94a3b8;">واجهة مستقلة لإضافة الثلاثيات قبل برمجة الأدوار</small>
+    </div>
+    <a class="nav-link" href="/admin">العودة إلى لوحة الإدارة ←</a>
+</div>
+
+<div class="layout">
+    <div class="card">
+        <h2>إضافة قائمة الثلاثيات (كل ثلاثية في سطر)</h2>
+        <textarea id="bulkTeams" placeholder="مثال:&#10;ثلاثية الخيثر 1&#10;ثلاثية البيض&#10;ثلاثية بوقطب"></textarea>
+        <button class="btn-save" onclick="saveTeams()">حفظ الثلاثيات</button>
+    </div>
+
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>الثلاثيات المسجلة (<span id="teamsCount">{{ teams|length }}</span>)</h2>
+            <span class="count">مرتبة من الأحدث</span>
+        </div>
+        <div class="list-box" id="teamsList">
+            {% for t in teams %}
+            <div class="team-item">
+                <span>{{ t.name }}</span>
+                <span class="count">#{{ t.id }}</span>
+            </div>
+            {% else %}
+            <p style="color:#94a3b8;">لم يتم تسجيل أي ثلاثية بعد.</p>
+            {% endfor %}
+        </div>
+        {% if teams %}
+        <button class="btn-clear" onclick="clearAllTeams()">مسح جميع الثلاثيات</button>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    const requiredPin = "{{ pin }}";
+    if (sessionStorage.getItem("admin_auth") !== requiredPin) {
+        const entered = prompt("أدخل رمز الإدارة:");
+        if (entered !== requiredPin) {
+            document.body.innerHTML = "<h2 style='text-align:center;margin-top:50px;'>رمز الدخول غير صحيح</h2>";
+            throw new Error("Unauthorized");
+        }
+        sessionStorage.setItem("admin_auth", entered);
+    }
+
+    async function saveTeams() {
+        const text = document.getElementById('bulkTeams').value;
+        const names = text.split('\n').map(n => n.trim()).filter(Boolean);
+        if (!names.length) return;
+        await fetch('/api/teams/bulk', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({names})
+        });
+        location.reload();
+    }
+
+    async function clearAllTeams() {
+        if (!confirm("هل أنت متأكد من مسح جميع الثلاثيات؟")) return;
+        await fetch('/api/teams/clear', { method: 'POST' });
+        location.reload();
+    }
+</script>
+</body>
+</html>

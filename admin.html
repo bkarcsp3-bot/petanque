@@ -5,75 +5,244 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>لوحة الإدارة - دورة الكرة الحديدية بلدية الخيثر</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; margin: 0; padding: 15px; color: #1c1e21; }
-        .header { background: #1e3a8a; color: white; padding: 15px 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .header h1 { margin: 0; font-size: 1.3rem; }
-        .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
-        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-        .card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 15px; }
-        h2 { margin-top: 0; font-size: 1.1rem; color: #1e3a8a; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
-        input, select, textarea, button { width: 100%; padding: 10px; margin: 6px 0; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 0.95rem; }
-        button { background: #1e3a8a; color: white; border: none; font-weight: bold; cursor: pointer; }
-        button:hover { background: #1d4ed8; }
-        .btn-danger { background: #dc2626; width: auto; padding: 5px 10px; font-size: 0.8rem; }
-        .round-group { margin-bottom: 20px; }
-        .round-title { background: #dbeafe; color: #1e40af; padding: 8px 14px; border-radius: 6px; font-weight: bold; margin-bottom: 10px; }
-        .match-row { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 8px; margin-bottom: 8px; }
-        .score-box { background: #0f172a; color: #38bdf8; font-weight: bold; font-size: 1.2rem; padding: 5px 14px; border-radius: 6px; letter-spacing: 2px; }
-        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
-        .live { background: #fef08a; color: #854d0e; }
-        .finished { background: #bbf7d0; color: #166534; }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 10px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-bottom: 3px solid #38bdf8;
+            padding: 10px 14px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .header h1 { margin: 0; font-size: 1.05rem; }
+        .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .btn-link {
+            background: #0284c7;
+            color: #fff;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .btn-link.secondary { background: #334155; }
+
+        .top-controls {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+        @media (max-width: 900px) {
+            .top-controls { grid-template-columns: 1fr 1fr; }
+        }
+        input, select, button {
+            padding: 7px 9px;
+            border-radius: 7px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 0.85rem;
+            width: 100%;
+        }
+        button.btn-add {
+            background: #16a34a;
+            border: none;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button.btn-add:hover { background: #15803d; }
+
+        .board-wrap {
+            flex: 1;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        .board-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+        .rounds-grid {
+            flex: 1;
+            display: grid;
+            gap: 8px;
+            align-content: start;
+        }
+        .round-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 7px;
+            display: flex;
+            flex-direction: column;
+        }
+        .round-header {
+            background: #1d4ed8;
+            color: #fff;
+            font-weight: bold;
+            border-radius: 6px;
+            padding: 4px 8px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .matches-list {
+            display: grid;
+            gap: 6px;
+        }
+        .match-item {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+        .match-teams {
+            font-weight: bold;
+            line-height: 1.25;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .match-sub {
+            color: #94a3b8;
+            font-weight: normal;
+        }
+        .match-right {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .score-pill {
+            background: #020617;
+            color: #38bdf8;
+            border: 1px solid #1e3a8a;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .status-tag {
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .st-live { background: #854d0e; color: #fef08a; }
+        .st-done { background: #166534; color: #bbf7d0; }
+        .btn-del {
+            background: #991b1b;
+            border: none;
+            color: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            width: auto;
+        }
+
+        /* أوضاع الكثافة التلقائية حسب عدد المباريات */
+        body.mode-few .rounds-grid { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+        body.mode-few .round-header { font-size: 1rem; padding: 7px 12px; }
+        body.mode-few .matches-list { grid-template-columns: 1fr; }
+        body.mode-few .match-item { padding: 14px 16px; min-height: 68px; }
+        body.mode-few .match-teams { font-size: 1.15rem; }
+        body.mode-few .match-sub { font-size: 0.9rem; }
+        body.mode-few .score-pill { font-size: 1.4rem; padding: 6px 14px; }
+        body.mode-few .status-tag { font-size: 0.85rem; padding: 3px 7px; }
+        body.mode-few .btn-del { font-size: 0.8rem; padding: 5px 8px; }
+
+        body.mode-medium .rounds-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        body.mode-medium .round-header { font-size: 0.88rem; }
+        body.mode-medium .matches-list { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+        body.mode-medium .match-item { padding: 7px 9px; }
+        body.mode-medium .match-teams { font-size: 0.9rem; }
+        body.mode-medium .match-sub { font-size: 0.75rem; }
+        body.mode-medium .score-pill { font-size: 1rem; padding: 3px 8px; }
+        body.mode-medium .status-tag { font-size: 0.7rem; padding: 2px 5px; }
+        body.mode-medium .btn-del { font-size: 0.7rem; padding: 3px 6px; }
+
+        body.mode-dense .rounds-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 5px; }
+        body.mode-dense .round-box { padding: 4px; }
+        body.mode-dense .round-header { font-size: 0.76rem; padding: 2px 6px; margin-bottom: 4px; }
+        body.mode-dense .matches-list { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 3px; }
+        body.mode-dense .match-item { padding: 3px 6px; gap: 3px; }
+        body.mode-dense .match-teams { font-size: 0.72rem; white-space: nowrap; }
+        body.mode-dense .match-sub { font-size: 0.65rem; }
+        body.mode-dense .score-pill { font-size: 0.78rem; padding: 1px 5px; }
+        body.mode-dense .status-tag { font-size: 0.62rem; padding: 1px 4px; }
+        body.mode-dense .btn-del { font-size: 0.62rem; padding: 1px 4px; }
     </style>
 </head>
-<body>
+<body class="mode-few">
 
 <div class="header">
     <div>
-        <h1>دورة الكرة الحديدية - بلدية الخيثر (12 ديسمبر 2026)</h1>
-        <small>واجهة الإدارة والمتابعة المباشرة</small>
+        <h1>لوحة الإدارة - دورة الكرة الحديدية بلدية الخيثر (12 ديسمبر 2026)</h1>
     </div>
-    <a href="/referee" target="_blank" style="color: #93c5fd; text-decoration: none; font-weight: bold;">رابط الحكم ↗</a>
+    <div class="header-actions">
+        <a class="btn-link" href="/teams">إدخال الثلاثيات ({{ teams|length }})</a>
+        <a class="btn-link secondary" href="/referee" target="_blank">واجهة الحكم ↗</a>
+    </div>
 </div>
 
-<div class="grid">
-    <div>
-        <div class="card">
-            <h2>1. إضافة الثلاثيات (دفعة واحدة)</h2>
-            <textarea id="bulkTeams" rows="5" placeholder="ضع اسم كل ثلاثية في سطر مستقل..."></textarea>
-            <button onclick="saveTeams()">حفظ قائمة الثلاثيات</button>
-        </div>
+<div class="top-controls">
+    <select id="roundName">
+        <option value="الدور الأول">الدور الأول</option>
+        <option value="الدور الثاني">الدور الثاني</option>
+        <option value="ثمن النهائي">ثمن النهائي</option>
+        <option value="ربع النهائي">ربع النهائي</option>
+        <option value="نصف النهائي">نصف النهائي</option>
+        <option value="النهائي">النهائي</option>
+    </select>
+    <input type="text" id="pitchNumber" placeholder="الملعب (مثال: ملعب 1)">
+    <select id="team1">
+        <option value="">-- الثلاثية الأولى --</option>
+        {% for t in teams %}
+        <option value="{{ t.name }}">{{ t.name }}</option>
+        {% endfor %}
+    </select>
+    <select id="team2">
+        <option value="">-- الثلاثية الثانية --</option>
+        {% for t in teams %}
+        <option value="{{ t.name }}">{{ t.name }}</option>
+        {% endfor %}
+    </select>
+    <button class="btn-add" onclick="createMatch()">+ إضافة مقابلة</button>
+</div>
 
-        <div class="card">
-            <h2>2. برمجة مقابلة جديدة</h2>
-            <select id="roundName">
-                <option value="الدور الأول (المجموعات)">الدور الأول (المجموعات)</option>
-                <option value="الدور الثاني">الدور الثاني</option>
-                <option value="ثمن النهائي (1/8)">ثمن النهائي (1/8)</option>
-                <option value="ربع النهائي (1/4)">ربع النهائي (1/4)</option>
-                <option value="نصف النهائي (1/2)">نصف النهائي (1/2)</option>
-                <option value="النهائي">النهائي</option>
-            </select>
-            <input type="text" id="pitchNumber" placeholder="رقم الملعب (مثال: ملعب 1)">
-            <select id="team1">
-                <option value="">-- اختر الثلاثية الأولى --</option>
-                {% for t in teams %}
-                <option value="{{ t.name }}">{{ t.name }}</option>
-                {% endfor %}
-            </select>
-            <select id="team2">
-                <option value="">-- اختر الثلاثية الثانية --</option>
-                {% for t in teams %}
-                <option value="{{ t.name }}">{{ t.name }}</option>
-                {% endfor %}
-            </select>
-            <button onclick="createMatch()">إطلاق المقابلة</button>
-        </div>
+<div class="board-wrap">
+    <div class="board-meta">
+        <span>النتائج المباشرة حسب الدور</span>
+        <span>عدد المقابلات: <strong id="totalMatchesCount">0</strong> | تحديث كل 3 ثوانٍ</span>
     </div>
-
-    <div class="card">
-        <h2>النتائج المباشرة حسب الأدوار <span style="font-size:0.8rem; color:#16a34a;">● تحديث تلقائي كل 3 ثوانٍ</span></h2>
-        <div id="matchesContainer">جاري تحميل النتائج...</div>
-    </div>
+    <div id="matchesContainer" class="rounds-grid">جاري التحميل...</div>
 </div>
 
 <script>
@@ -87,21 +256,20 @@
         sessionStorage.setItem("admin_auth", entered);
     }
 
-    async function saveTeams() {
-        const text = document.getElementById('bulkTeams').value;
-        const names = text.split('\n').filter(n => n.trim() !== '');
-        if (!names.length) return;
-        await fetch('/api/teams/bulk', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({names})
-        });
-        location.reload();
+    function applyDensityMode(count) {
+        document.body.classList.remove("mode-few", "mode-medium", "mode-dense");
+        if (count <= 3) {
+            document.body.classList.add("mode-few");
+        } else if (count <= 24) {
+            document.body.classList.add("mode-medium");
+        } else {
+            document.body.classList.add("mode-dense");
+        }
     }
 
     async function createMatch() {
         const round_name = document.getElementById('roundName').value;
-        const pitch_number = document.getElementById('pitchNumber').value || 'غير محدد';
+        const pitch_number = document.getElementById('pitchNumber').value.trim() || 'ملعب 1';
         const team1 = document.getElementById('team1').value;
         const team2 = document.getElementById('team2').value;
         if (!team1 || !team2 || team1 === team2) {
@@ -126,37 +294,47 @@
     async function loadMatches() {
         const res = await fetch('/api/matches');
         const matches = await res.json();
+        document.getElementById('totalMatchesCount').innerText = matches.length;
+        applyDensityMode(matches.length);
+
         const container = document.getElementById('matchesContainer');
         if (!matches.length) {
-            container.innerHTML = "<p>لا توجد مقابلات مبرمجة حالياً.</p>";
+            container.innerHTML = "<p style='color:#94a3b8;text-align:center;'>لا توجد مقابلات مبرمجة حالياً.</p>";
             return;
         }
 
         const grouped = {};
         matches.forEach(m => {
-            if (!grouped[m.round_name]) grouped[m.round_name] = [];
-            grouped[m.round_name].push(m);
+            const r = m.round_name || 'عام';
+            if (!grouped[r]) grouped[r] = [];
+            grouped[r].push(m);
         });
 
         let html = '';
         for (const [round, list] of Object.entries(grouped)) {
-            html += `<div class="round-group"><div class="round-title">${round}</div>`;
+            html += `
+            <div class="round-box">
+                <div class="round-header">
+                    <span>${round}</span>
+                    <span>(${list.length})</span>
+                </div>
+                <div class="matches-list">`;
             list.forEach(m => {
-                const statusClass = m.status === 'منتهية' ? 'finished' : 'live';
+                const isDone = m.status === 'منتهية';
                 html += `
-                <div class="match-row">
-                    <div>
-                        <small style="color:#64748b;">${m.pitch_number}</small> | 
-                        <span class="badge ${statusClass}">${m.status}</span>
-                        <div style="font-weight:bold; margin-top:4px;">${m.team1_name} <span style="color:#94a3b8;">ضد</span> ${m.team2_name}</div>
+                <div class="match-item">
+                    <div class="match-teams">
+                        ${m.team1_name} <span class="match-sub">ضد</span> ${m.team2_name}
+                        <span class="match-sub"> · ${m.pitch_number}</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <div class="score-box">${m.score1} - ${m.score2}</div>
-                        <button class="btn-danger" onclick="deleteMatch(${m.id})">حذف</button>
+                    <div class="match-right">
+                        <span class="score-pill">${m.score1}-${m.score2}</span>
+                        <span class="status-tag ${isDone ? 'st-done' : 'st-live'}">${isDone ? 'منتهية' : 'جارية'}</span>
+                        <button class="btn-del" onclick="deleteMatch(${m.id})">✕</button>
                     </div>
                 </div>`;
             });
-            html += `</div>`;
+            html += `</div></div>`;
         }
         container.innerHTML = html;
     }

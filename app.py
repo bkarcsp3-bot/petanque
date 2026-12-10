@@ -8,6 +8,7 @@ ADMIN_PIN = "2026"
 REFEREE_PIN = "1212"
 DATA_FILE = "/tmp/tournament_data.json"
 
+
 def load_data():
     if os.path.exists(DATA_FILE):
         try:
@@ -23,13 +24,16 @@ def load_data():
             pass
     return {"teams": [], "matches": [], "next_team_id": 1, "next_match_id": 1}
 
+
 def save_data(data):
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
+
 @app.route('/')
 def index():
     return redirect(url_for('admin_panel'))
+
 
 @app.route('/admin')
 def admin_panel():
@@ -40,6 +44,17 @@ def admin_panel():
     except Exception as e:
         return f"خطأ في واجهة الإدارة: {e}", 500
 
+
+@app.route('/teams')
+def teams_panel():
+    try:
+        data = load_data()
+        teams = list(reversed(data["teams"]))
+        return render_template('teams.html', teams=teams, pin=ADMIN_PIN)
+    except Exception as e:
+        return f"خطأ في واجهة الثلاثيات: {e}", 500
+
+
 @app.route('/referee')
 def referee_panel():
     try:
@@ -47,10 +62,12 @@ def referee_panel():
     except Exception as e:
         return f"خطأ في واجهة الحكم: {e}", 500
 
+
 @app.route('/api/matches', methods=['GET'])
 def get_matches():
     data = load_data()
     return jsonify(list(reversed(data["matches"])))
+
 
 @app.route('/api/teams/bulk', methods=['POST'])
 def add_teams_bulk():
@@ -64,6 +81,16 @@ def add_teams_bulk():
             data["next_team_id"] += 1
     save_data(data)
     return jsonify({"status": "ok"})
+
+
+@app.route('/api/teams/clear', methods=['POST'])
+def clear_teams():
+    data = load_data()
+    data["teams"] = []
+    data["next_team_id"] = 1
+    save_data(data)
+    return jsonify({"status": "ok"})
+
 
 @app.route('/api/matches/create', methods=['POST'])
 def create_match():
@@ -84,6 +111,7 @@ def create_match():
     save_data(data)
     return jsonify({"status": "ok"})
 
+
 @app.route('/api/matches/update/<int:match_id>', methods=['POST'])
 def update_match(match_id):
     payload = request.get_json(silent=True) or {}
@@ -97,12 +125,14 @@ def update_match(match_id):
     save_data(data)
     return jsonify({"status": "ok"})
 
+
 @app.route('/api/matches/delete/<int:match_id>', methods=['DELETE'])
 def delete_match(match_id):
     data = load_data()
     data["matches"] = [m for m in data["matches"] if m["id"] != match_id]
     save_data(data)
     return jsonify({"status": "ok"})
+
 
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 5000))

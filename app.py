@@ -1,42 +1,31 @@
-import sqlite3
+import json
+import os
 from flask import Flask, render_template, request, jsonify, redirect, url_for
 
-app = Flask(__name__)
-DB_NAME = "tournament.db"
+app = Flask(__name__, template_folder='.')
 
 ADMIN_PIN = "2026"
 REFEREE_PIN = "1212"
+DATA_FILE = "/tmp/tournament_data.json"
 
-def get_db():
-    conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row
-    return conn
+def load_data():
+    if os.path.exists(DATA_FILE):
+        try:
+            with open(DATA_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                return {
+                    "teams": data.get("teams", []),
+                    "matches": data.get("matches", []),
+                    "next_team_id": data.get("next_team_id", 1),
+                    "next_match_id": data.get("next_match_id", 1),
+                }
+        except Exception:
+            pass
+    return {"teams": [], "matches": [], "next_team_id": 1, "next_match_id": 1}
 
-def init_db():
-    conn = get_db()
-    cursor = conn.cursor()
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS teams (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL
-        )
-    ''')
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS matches (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            round_name TEXT NOT NULL,
-            pitch_number TEXT,
-            team1_name TEXT NOT NULL,
-            team2_name TEXT NOT NULL,
-            score1 INTEGER DEFAULT 0,
-            score2 INTEGER DEFAULT 0,
-            status TEXT DEFAULT 'جارية'
-        )
-    ''')
-    conn.commit()
-    conn.close()
-
-init_db()
+def save_data(data):
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
 
 @app.route('/')
 def index():
@@ -44,67 +33,77 @@ def index():
 
 @app.route('/admin')
 def admin_panel():
-    conn = get_db()
-    teams = conn.execute('SELECT * FROM teams ORDER BY id DESC').fetchall()
-    conn.close()
-    return render_template('admin.html', teams=teams, pin=ADMIN_PIN)
+    try:
+        data = load_data()
+        teams = list(reversed(data["teams"]))
+        return render_template('admin.html', teams=teams, pin=ADMIN_PIN)
+    except Exception as e:
+        return f"خطأ في واجهة الإدارة: {e}", 500
 
 @app.route('/referee')
 def referee_panel():
-    return render_template('referee.html', pin=REFEREE_PIN)
+    try:
+        return render_template('referee.html', pin=REFEREE_PIN)
+    except Exception as e:
+        return f"خطأ في واجهة الحكم: {e}", 500
 
 @app.route('/api/matches', methods=['GET'])
 def get_matches():
-    conn = get_db()
-    matches = conn.execute('SELECT * FROM matches ORDER BY id DESC').fetchall()
-    conn.close()
-    return jsonify([dict(m) for m in matches])
+    data = load_data()
+    return jsonify(list(reversed(data["matches"])))
 
 @app.route('/api/teams/bulk', methods=['POST'])
 def add_teams_bulk():
-    data = request.json
-    names = data.get('names', [])
-    conn = get_db()
+    payload = request.get_json(silent=True) or {}
+    names = payload.get('names', [])
+    data = load_data()
     for name in names:
-        clean_name = name.strip()
+        clean_name = str(name).strip()
         if clean_name:
-            conn.execute('INSERT INTO teams (name) VALUES (?)', (clean_name,))
-    conn.commit()
-    conn.close()
+            data["teams"].append({"id": data["next_team_id"], "name": clean_name})
+            data["next_team_id"] += 1
+    save_data(data)
     return jsonify({"status": "ok"})
 
 @app.route('/api/matches/create', methods=['POST'])
 def create_match():
-    data = request.json
-    conn = get_db()
-    conn.execute('''
-        INSERT INTO matches (round_name, pitch_number, team1_name, team2_name, score1, score2, status)
-        VALUES (?, ?, ?, ?, 0, 0, 'جارية')
-    ''', (data['round_name'], data['pitch_number'], data['team1'], data['team2']))
-    conn.commit()
-    conn.close()
+    payload = request.get_json(silent=True) or {}
+    data = load_data()
+    match = {
+        "id": data["next_match_id"],
+        "round_name": payload.get("round_name", ""),
+        "pitch_number": payload.get("pitch_number", "غير محدد"),
+        "team1_name": payload.get("team1", ""),
+        "team2_name": payload.get("team2", ""),
+        "score1": 0,
+        "score2": 0,
+        "status": "جارية"
+    }
+    data["next_match_id"] += 1
+    data["matches"].append(match)
+    save_data(data)
     return jsonify({"status": "ok"})
 
 @app.route('/api/matches/update/<int:match_id>', methods=['POST'])
 def update_match(match_id):
-    data = request.json
-    conn = get_db()
-    conn.execute('''
-        UPDATE matches
-        SET score1 = ?, score2 = ?, status = ?
-        WHERE id = ?
-    ''', (int(data['score1']), int(data['score2']), data['status'], match_id))
-    conn.commit()
-    conn.close()
+    payload = request.get_json(silent=True) or {}
+    data = load_data()
+    for m in data["matches"]:
+        if m["id"] == match_id:
+            m["score1"] = int(payload.get("score1", m["score1"]))
+            m["score2"] = int(payload.get("score2", m["score2"]))
+            m["status"] = payload.get("status", m["status"])
+            break
+    save_data(data)
     return jsonify({"status": "ok"})
 
 @app.route('/api/matches/delete/<int:match_id>', methods=['DELETE'])
 def delete_match(match_id):
-    conn = get_db()
-    conn.execute('DELETE FROM matches WHERE id = ?', (match_id,))
-    conn.commit()
-    conn.close()
+    data = load_data()
+    data["matches"] = [m for m in data["matches"] if m["id"] != match_id]
+    save_data(data)
     return jsonify({"status": "ok"})
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host='0.0.0.0', port=port, debug=True)

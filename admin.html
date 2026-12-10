@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإدارة - دورة الكرة الحديدية بلدية الخيثر</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; margin: 0; padding: 15px; color: #1c1e21; }
+        .header { background: #1e3a8a; color: white; padding: 15px 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .header h1 { margin: 0; font-size: 1.3rem; }
+        .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+        .card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 15px; }
+        h2 { margin-top: 0; font-size: 1.1rem; color: #1e3a8a; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
+        input, select, textarea, button { width: 100%; padding: 10px; margin: 6px 0; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 0.95rem; }
+        button { background: #1e3a8a; color: white; border: none; font-weight: bold; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        .btn-danger { background: #dc2626; width: auto; padding: 5px 10px; font-size: 0.8rem; }
+        .round-group { margin-bottom: 20px; }
+        .round-title { background: #dbeafe; color: #1e40af; padding: 8px 14px; border-radius: 6px; font-weight: bold; margin-bottom: 10px; }
+        .match-row { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 8px; margin-bottom: 8px; }
+        .score-box { background: #0f172a; color: #38bdf8; font-weight: bold; font-size: 1.2rem; padding: 5px 14px; border-radius: 6px; letter-spacing: 2px; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+        .live { background: #fef08a; color: #854d0e; }
+        .finished { background: #bbf7d0; color: #166534; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h1>دورة الكرة الحديدية - بلدية الخيثر (12 ديسمبر 2026)</h1>
+        <small>واجهة الإدارة والمتابعة المباشرة</small>
+    </div>
+    <a href="/referee" target="_blank" style="color: #93c5fd; text-decoration: none; font-weight: bold;">رابط الحكم ↗</a>
+</div>
+
+<div class="grid">
+    <div>
+        <div class="card">
+            <h2>1. إضافة الثلاثيات (دفعة واحدة)</h2>
+            <textarea id="bulkTeams" rows="5" placeholder="ضع اسم كل ثلاثية في سطر مستقل..."></textarea>
+            <button onclick="saveTeams()">حفظ قائمة الثلاثيات</button>
+        </div>
+
+        <div class="card">
+            <h2>2. برمجة مقابلة جديدة</h2>
+            <select id="roundName">
+                <option value="الدور الأول (المجموعات)">الدور الأول (المجموعات)</option>
+                <option value="الدور الثاني">الدور الثاني</option>
+                <option value="ثمن النهائي (1/8)">ثمن النهائي (1/8)</option>
+                <option value="ربع النهائي (1/4)">ربع النهائي (1/4)</option>
+                <option value="نصف النهائي (1/2)">نصف النهائي (1/2)</option>
+                <option value="النهائي">النهائي</option>
+            </select>
+            <input type="text" id="pitchNumber" placeholder="رقم الملعب (مثال: ملعب 1)">
+            <select id="team1">
+                <option value="">-- اختر الثلاثية الأولى --</option>
+                {% for t in teams %}
+                <option value="{{ t.name }}">{{ t.name }}</option>
+                {% endfor %}
+            </select>
+            <select id="team2">
+                <option value="">-- اختر الثلاثية الثانية --</option>
+                {% for t in teams %}
+                <option value="{{ t.name }}">{{ t.name }}</option>
+                {% endfor %}
+            </select>
+            <button onclick="createMatch()">إطلاق المقابلة</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>النتائج المباشرة حسب الأدوار <span style="font-size:0.8rem; color:#16a34a;">● تحديث تلقائي كل 3 ثوانٍ</span></h2>
+        <div id="matchesContainer">جاري تحميل النتائج...</div>
+    </div>
+</div>
+
+<script>
+    const requiredPin = "{{ pin }}";
+    if (sessionStorage.getItem("admin_auth") !== requiredPin) {
+        const entered = prompt("أدخل رمز الإدارة:");
+        if (entered !== requiredPin) {
+            document.body.innerHTML = "<h2 style='text-align:center;margin-top:50px;'>رمز الدخول غير صحيح</h2>";
+            throw new Error("Unauthorized");
+        }
+        sessionStorage.setItem("admin_auth", entered);
+    }
+
+    async function saveTeams() {
+        const text = document.getElementById('bulkTeams').value;
+        const names = text.split('\n').filter(n => n.trim() !== '');
+        if (!names.length) return;
+        await fetch('/api/teams/bulk', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({names})
+        });
+        location.reload();
+    }
+
+    async function createMatch() {
+        const round_name = document.getElementById('roundName').value;
+        const pitch_number = document.getElementById('pitchNumber').value || 'غير محدد';
+        const team1 = document.getElementById('team1').value;
+        const team2 = document.getElementById('team2').value;
+        if (!team1 || !team2 || team1 === team2) {
+            alert("يرجى اختيار ثلاثيتين مختلفتين");
+            return;
+        }
+        await fetch('/api/matches/create', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({round_name, pitch_number, team1, team2})
+        });
+        document.getElementById('pitchNumber').value = '';
+        loadMatches();
+    }
+
+    async function deleteMatch(id) {
+        if (!confirm("حذف هذه المقابلة؟")) return;
+        await fetch(`/api/matches/delete/${id}`, { method: 'DELETE' });
+        loadMatches();
+    }
+
+    async function loadMatches() {
+        const res = await fetch('/api/matches');
+        const matches = await res.json();
+        const container = document.getElementById('matchesContainer');
+        if (!matches.length) {
+            container.innerHTML = "<p>لا توجد مقابلات مبرمجة حالياً.</p>";
+            return;
+        }
+
+        const grouped = {};
+        matches.forEach(m => {
+            if (!grouped[m.round_name]) grouped[m.round_name] = [];
+            grouped[m.round_name].push(m);
+        });
+
+        let html = '';
+        for (const [round, list] of Object.entries(grouped)) {
+            html += `<div class="round-group"><div class="round-title">${round}</div>`;
+            list.forEach(m => {
+                const statusClass = m.status === 'منتهية' ? 'finished' : 'live';
+                html += `
+                <div class="match-row">
+                    <div>
+                        <small style="color:#64748b;">${m.pitch_number}</small> | 
+                        <span class="badge ${statusClass}">${m.status}</span>
+                        <div style="font-weight:bold; margin-top:4px;">${m.team1_name} <span style="color:#94a3b8;">ضد</span> ${m.team2_name}</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div class="score-box">${m.score1} - ${m.score2}</div>
+                        <button class="btn-danger" onclick="deleteMatch(${m.id})">حذف</button>
+                    </div>
+                </div>`;
+            });
+            html += `</div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    loadMatches();
+    setInterval(loadMatches, 3000);
+</script>
+</body>
+</html>

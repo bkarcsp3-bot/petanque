@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>واجهة الحكم - دورة الكرة الحديدية</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: white; margin: 0; padding: 12px; }
+        .top-bar { background: #1e293b; padding: 14px; border-radius: 10px; text-align: center; margin-bottom: 15px; border-bottom: 3px solid #38bdf8; }
+        .match-card { background: #1e293b; border-radius: 12px; padding: 15px; margin-bottom: 15px; border: 1px solid #334155; }
+        .meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: #94a3b8; margin-bottom: 10px; }
+        .team-row { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 8px; }
+        .team-name { font-weight: bold; font-size: 1rem; max-width: 55%; }
+        .controls { display: flex; align-items: center; gap: 10px; }
+        .btn-score { width: 42px; height: 42px; border-radius: 8px; border: none; font-size: 1.4rem; font-weight: bold; cursor: pointer; }
+        .plus { background: #22c55e; color: white; }
+        .minus { background: #ef4444; color: white; }
+        .score-val { font-size: 1.5rem; font-weight: bold; min-width: 30px; text-align: center; color: #38bdf8; }
+        .actions { display: flex; gap: 8px; margin-top: 10px; }
+        .btn-save { flex: 2; background: #0284c7; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; }
+        .btn-finish { flex: 1; background: #475569; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-finish.done { background: #16a34a; }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <strong>واجهة الحكم الميداني - بلدية الخيثر</strong>
+    <div style="font-size:0.8rem; color:#94a3b8;">سجل النقاط واضغط "تحديث النتيجة"</div>
+</div>
+
+<div id="refMatches">جاري تحميل المقابلات...</div>
+
+<script>
+    const requiredPin = "{{ pin }}";
+    if (sessionStorage.getItem("ref_auth") !== requiredPin) {
+        const entered = prompt("أدخل رمز الحكم:");
+        if (entered !== requiredPin) {
+            document.body.innerHTML = "<h2 style='text-align:center;margin-top:50px;'>رمز الحكم غير صحيح</h2>";
+            throw new Error("Unauthorized");
+        }
+        sessionStorage.setItem("ref_auth", entered);
+    }
+
+    let matchesData = [];
+
+    async function fetchMatches() {
+        const res = await fetch('/api/matches');
+        matchesData = await res.json();
+        renderMatches();
+    }
+
+    function changeScore(id, team, delta) {
+        const m = matchesData.find(x => x.id === id);
+        if (!m) return;
+        if (team === 1) m.score1 = Math.max(0, Math.min(13, m.score1 + delta));
+        if (team === 2) m.score2 = Math.max(0, Math.min(13, m.score2 + delta));
+        document.getElementById(`s1-${id}`).innerText = m.score1;
+        document.getElementById(`s2-${id}`).innerText = m.score2;
+    }
+
+    async function sendUpdate(id, markFinished = false) {
+        const m = matchesData.find(x => x.id === id);
+        if (!m) return;
+        const newStatus = markFinished ? (m.status === 'منتهية' ? 'جارية' : 'منتهية') : m.status;
+        m.status = newStatus;
+
+        await fetch(`/api/matches/update/${id}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                score1: m.score1,
+                score2: m.score2,
+                status: newStatus
+            })
+        });
+        renderMatches();
+    }
+
+    function renderMatches() {
+        const container = document.getElementById('refMatches');
+        if (!matchesData.length) {
+            container.innerHTML = "<p style='text-align:center;'>لا توجد مقابلات حالياً.</p>";
+            return;
+        }
+        container.innerHTML = matchesData.map(m => `
+            <div class="match-card" style="opacity: ${m.status === 'منتهية' ? '0.75' : '1'}">
+                <div class="meta">
+                    <span>${m.round_name} | <strong>${m.pitch_number}</strong></span>
+                    <span>${m.status}</span>
+                </div>
+                <div class="team-row">
+                    <div class="team-name">${m.team1_name}</div>
+                    <div class="controls">
+                        <button class="btn-score minus" onclick="changeScore(${m.id}, 1, -1)">-</button>
+                        <div class="score-val" id="s1-${m.id}">${m.score1}</div>
+                        <button class="btn-score plus" onclick="changeScore(${m.id}, 1, 1)">+</button>
+                    </div>
+                </div>
+                <div class="team-row">
+                    <div class="team-name">${m.team2_name}</div>
+                    <div class="controls">
+                        <button class="btn-score minus" onclick="changeScore(${m.id}, 2, -1)">-</button>
+                        <div class="score-val" id="s2-${m.id}">${m.score2}</div>
+                        <button class="btn-score plus" onclick="changeScore(${m.id}, 2, 1)">+</button>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn-save" onclick="sendUpdate(${m.id}, false)">إرسال النتيجة للأدمن</button>
+                    <button class="btn-finish ${m.status === 'منتهية' ? 'done' : ''}" onclick="sendUpdate(${m.id}, true)">
+                        ${m.status === 'منتهية' ? 'منتهية ✓' : 'إنهاء'}
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    fetchMatches();
+</script>
+</body>
+</html>

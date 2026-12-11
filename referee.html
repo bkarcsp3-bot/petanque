@@ -22,6 +22,7 @@
         .actions { display: flex; gap: 8px; margin-top: 10px; }
         .btn-save { flex: 2; background: #0284c7; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; }
         .btn-finish { flex: 1; background: #16a34a; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
         #refMatches { flex: 1; }
         .app-footer { margin-top: 16px; padding: 8px 12px; text-align: center; font-size: 0.82rem; color: #94a3b8; background: #1e293b; border: 1px solid #334155; border-radius: 8px; }
     </style>
@@ -34,10 +35,10 @@
 </div>
 
 <div class="filter-box">
-    <select id="pitchFilter" onchange="renderMatches()">
+    <select id="pitchFilter" onchange="onFilterChange()">
         <option value="">-- اختر الملعب --</option>
     </select>
-    <input type="text" id="teamSearch" placeholder="أو ابحث باسم ثلاثية..." oninput="renderMatches()">
+    <input type="text" id="teamSearch" placeholder="أو ابحث باسم ثلاثية..." oninput="onFilterChange()">
 </div>
 
 <div id="refMatches"></div>
@@ -57,25 +58,54 @@
 
     let matchesData = [];
     const pendingScores = {};
+    const busyMatches = {};
+    let isInteracting = false;
+    let interactTimer = null;
+
+    function markInteracting() {
+        isInteracting = true;
+        clearTimeout(interactTimer);
+        interactTimer = setTimeout(() => {
+            isInteracting = false;
+        }, 4000);
+    }
 
     function getMatchScore1(m) {
-        return pendingScores[m.id] ? pendingScores[m.id].score1 : m.score1;
+        if (pendingScores[m.id] !== undefined) return Number(pendingScores[m.id].score1);
+        return Number(m.score1 || 0);
     }
 
     function getMatchScore2(m) {
-        return pendingScores[m.id] ? pendingScores[m.id].score2 : m.score2;
+        if (pendingScores[m.id] !== undefined) return Number(pendingScores[m.id].score2);
+        return Number(m.score2 || 0);
     }
 
-    async function fetchMatches() {
-        const res = await fetch('/api/matches');
-        const all = await res.json();
-        matchesData = all.filter(m => m.status === 'جارية');
-        updatePitchOptions();
+    async function fetchMatches(forceRender = false) {
+        if (isInteracting && !forceRender) return;
+        try {
+            const res = await fetch('/api/matches', { cache: 'no-store' });
+            if (!res.ok) return;
+            const all = await res.json();
+            const liveList = all.filter(m => m.status === 'جارية');
 
-        const selectedPitch = document.getElementById('pitchFilter').value.trim();
-        const query = document.getElementById('teamSearch').value.trim();
-        if (selectedPitch || query) {
-            renderMatches();
+            matchesData = liveList.map(serverMatch => {
+                if (pendingScores[serverMatch.id] !== undefined) {
+                    return {
+                        ...serverMatch,
+                        score1: pendingScores[serverMatch.id].score1,
+                        score2: pendingScores[serverMatch.id].score2
+                    };
+                }
+                return serverMatch;
+            });
+
+            updatePitchOptions();
+            const selectedPitch = document.getElementById('pitchFilter').value.trim();
+            const query = document.getElementById('teamSearch').value.trim();
+            if ((selectedPitch || query) && (!isInteracting || forceRender)) {
+                renderMatches();
+            }
+        } catch (_) {
         }
     }
 
@@ -90,63 +120,92 @@
         }
     }
 
+    function onFilterChange() {
+        isInteracting = false;
+        renderMatches();
+    }
+
     function changeScore(id, team, delta) {
+        markInteracting();
         const m = matchesData.find(x => x.id === id);
         if (!m) return;
         if (!pendingScores[id]) {
-            pendingScores[id] = { score1: m.score1, score2: m.score2 };
+            pendingScores[id] = {
+                score1: Number(m.score1 || 0),
+                score2: Number(m.score2 || 0)
+            };
         }
         if (team === 1) {
             pendingScores[id].score1 = Math.max(0, Math.min(13, pendingScores[id].score1 + delta));
-        }
-        if (team === 2) {
+        } else if (team === 2) {
             pendingScores[id].score2 = Math.max(0, Math.min(13, pendingScores[id].score2 + delta));
         }
-        document.getElementById(`s1-${id}`).innerText = pendingScores[id].score1;
-        document.getElementById(`s2-${id}`).innerText = pendingScores[id].score2;
+        const el1 = document.getElementById(`s1-${id}`);
+        const el2 = document.getElementById(`s2-${id}`);
+        if (el1) el1.innerText = pendingScores[id].score1;
+        if (el2) el2.innerText = pendingScores[id].score2;
     }
 
     async function sendUpdate(id, markFinished = false) {
+        if (busyMatches[id]) return;
         const m = matchesData.find(x => x.id === id);
         if (!m) return;
+
         const s1 = getMatchScore1(m);
         const s2 = getMatchScore2(m);
         const newStatus = markFinished ? 'منتهية' : 'جارية';
 
         let winnerName = "";
         if (markFinished && s1 === s2) {
-            const pick = prompt(`النتيجة متعادلة (${s1}-${s2}). اكتب اسم الثلاثية الفائزة:\n1: ${m.team1_name}\n2: ${m.team2_name}`);
+            const pick = prompt(`النتيجة متعادلة (${s1}-${s2}). اكتب 1 لفوز (${m.team1_name}) أو 2 لفوز (${m.team2_name}):`);
             if (pick === "1") winnerName = m.team1_name;
             else if (pick === "2") winnerName = m.team2_name;
             else winnerName = (pick || "").trim();
         }
 
-        const res = await fetch(`/api/matches/update/${id}`, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-                score1: s1,
-                score2: s2,
-                status: newStatus,
-                winner_name: winnerName
-            })
-        });
+        busyMatches[id] = true;
+        isInteracting = true;
+        const cardButtons = document.querySelectorAll(`[data-match-btn="${id}"]`);
+        cardButtons.forEach(b => b.disabled = true);
 
-        if (!res.ok) {
-            alert("حدث خطأ أثناء حفظ النتيجة، أعد المحاولة.");
-            return;
-        }
+        try {
+            const res = await fetch(`/api/matches/update/${id}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    score1: s1,
+                    score2: s2,
+                    status: newStatus,
+                    winner_name: winnerName
+                })
+            });
 
-        m.score1 = s1;
-        m.score2 = s2;
-        delete pendingScores[id];
+            if (!res.ok) {
+                alert("تعذر إرسال النتيجة حالياً، النقاط محفوظة على شاشتك، أعد المحاولة.");
+                return;
+            }
 
-        if (markFinished) {
-            await fetchMatches();
-            renderMatches();
-        } else {
-            m.status = newStatus;
-            alert("تم إرسال النتيجة للأدمن");
+            delete pendingScores[id];
+            m.score1 = s1;
+            m.score2 = s2;
+
+            if (markFinished) {
+                matchesData = matchesData.filter(x => x.id !== id);
+                updatePitchOptions();
+                isInteracting = false;
+                renderMatches();
+                await fetchMatches(true);
+            } else {
+                m.status = newStatus;
+                isInteracting = false;
+                alert(`تم إرسال النتيجة (${s1} - ${s2}) للأدمن`);
+            }
+        } catch (_) {
+            alert("انقطع الاتصال مؤقتاً، النقاط محفوظة على شاشتك، أعد المحاولة.");
+        } finally {
+            delete busyMatches[id];
+            const btnsAfter = document.querySelectorAll(`[data-match-btn="${id}"]`);
+            btnsAfter.forEach(b => b.disabled = false);
         }
     }
 
@@ -182,29 +241,29 @@
                 <div class="team-row">
                     <div class="team-name">${m.team1_name}</div>
                     <div class="controls">
-                        <button class="btn-score minus" onclick="changeScore(${m.id}, 1, -1)">-</button>
+                        <button class="btn-score minus" data-match-btn="${m.id}" onclick="changeScore(${m.id}, 1, -1)">-</button>
                         <div class="score-val" id="s1-${m.id}">${getMatchScore1(m)}</div>
-                        <button class="btn-score plus" onclick="changeScore(${m.id}, 1, 1)">+</button>
+                        <button class="btn-score plus" data-match-btn="${m.id}" onclick="changeScore(${m.id}, 1, 1)">+</button>
                     </div>
                 </div>
                 <div class="team-row">
                     <div class="team-name">${m.team2_name}</div>
                     <div class="controls">
-                        <button class="btn-score minus" onclick="changeScore(${m.id}, 2, -1)">-</button>
+                        <button class="btn-score minus" data-match-btn="${m.id}" onclick="changeScore(${m.id}, 2, -1)">-</button>
                         <div class="score-val" id="s2-${m.id}">${getMatchScore2(m)}</div>
-                        <button class="btn-score plus" onclick="changeScore(${m.id}, 2, 1)">+</button>
+                        <button class="btn-score plus" data-match-btn="${m.id}" onclick="changeScore(${m.id}, 2, 1)">+</button>
                     </div>
                 </div>
                 <div class="actions">
-                    <button class="btn-save" onclick="sendUpdate(${m.id}, false)">إرسال النتيجة للأدمن</button>
-                    <button class="btn-finish" onclick="sendUpdate(${m.id}, true)">إنهاء المقابلة</button>
+                    <button class="btn-save" data-match-btn="${m.id}" onclick="sendUpdate(${m.id}, false)">إرسال النتيجة للأدمن</button>
+                    <button class="btn-finish" data-match-btn="${m.id}" onclick="sendUpdate(${m.id}, true)">إنهاء المقابلة</button>
                 </div>
             </div>
         `).join('');
     }
 
-    fetchMatches();
-    setInterval(fetchMatches, 8000);
+    fetchMatches(true);
+    setInterval(() => fetchMatches(false), 10000);
 </script>
 </body>
 </html>

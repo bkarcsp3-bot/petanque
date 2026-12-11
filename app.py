@@ -1,4 +1,5 @@
 import json
+import math
 import os
 from flask import Flask, render_template, request, jsonify, redirect, url_for, Response
 
@@ -13,6 +14,13 @@ def empty_state():
     return {
         "teams": [],
         "brackets": [],
+        "knockout": {
+            "enabled": False,
+            "team_count": 4,
+            "slots": [],
+            "rounds": [],
+            "champion": "",
+        },
         "matches": [],
         "next_team_id": 1,
         "next_match_id": 1,
@@ -24,9 +32,17 @@ def load_data():
         try:
             with open(DATA_FILE, "r", encoding="utf-8") as f:
                 data = json.load(f)
+                ko = data.get("knockout") or {}
                 return {
                     "teams": data.get("teams", []),
                     "brackets": data.get("brackets", []),
+                    "knockout": {
+                        "enabled": bool(ko.get("enabled", False)),
+                        "team_count": int(ko.get("team_count", 4)),
+                        "slots": ko.get("slots", []),
+                        "rounds": ko.get("rounds", []),
+                        "champion": ko.get("champion", ""),
+                    },
                     "matches": data.get("matches", []),
                     "next_team_id": int(data.get("next_team_id", 1)),
                     "next_match_id": int(data.get("next_match_id", 1)),
@@ -49,12 +65,64 @@ def next_power_of_two(n):
     return p
 
 
+def ko_round_name(total_slots, round_index):
+    remaining = total_slots // (2 ** round_index)
+    if remaining == 2:
+        return "النهائي"
+    if remaining == 4:
+        return "نصف النهائي"
+    if remaining == 8:
+        return "ربع النهائي"
+    if remaining == 16:
+        return "ثمن النهائي"
+    return f"إقصائيات - دور {round_index + 1}"
+
+
+def build_knockout_rounds(team_count, slots, next_match_id_ref):
+    slots_count = next_power_of_two(team_count)
+    padded_slots = [str(slots[i]).strip() if i < len(slots) else "" for i in range(slots_count)]
+    total_rounds = int(math.log2(slots_count))
+    rounds = []
+
+    for r_idx in range(total_rounds):
+        num_matches = slots_count // (2 ** (r_idx + 1))
+        r_name = ko_round_name(slots_count, r_idx)
+        r_matches = []
+        for m_idx in range(num_matches):
+            mid = next_match_id_ref[0]
+            next_match_id_ref[0] += 1
+            t1 = padded_slots[m_idx * 2] if r_idx == 0 else ""
+            t2 = padded_slots[m_idx * 2 + 1] if r_idx == 0 else ""
+            status = "جارية" if (t1 and t2) else "بانتظار الثلاثيات"
+            r_matches.append({
+                "id": mid,
+                "bracket_id": 0,
+                "bracket_name": "الإقصائيات",
+                "side": "knockout",
+                "round_index": r_idx,
+                "match_index": m_idx,
+                "round_name": r_name,
+                "code_label": f"KO {r_idx + 1}-{m_idx + 1}",
+                "pitch_number": f"ملعب {m_idx + 1}",
+                "team1_name": t1,
+                "team2_name": t2,
+                "score1": 0,
+                "score2": 0,
+                "winner_name": "",
+                "loser_name": "",
+                "status": status,
+            })
+        rounds.append({"round_index": r_idx, "round_name": r_name, "matches": r_matches})
+
+    return slots_count, padded_slots, rounds
+
+
 def create_match_node(match_id, bracket_id, bracket_name, side, stage_name, round_idx, match_idx, code_label, pitch_num):
     return {
         "id": match_id,
         "bracket_id": bracket_id,
         "bracket_name": bracket_name,
-        "side": side,  # "main" | "right_winners" | "left_losers"
+        "side": side,
         "round_index": round_idx,
         "match_index": match_idx,
         "round_name": stage_name,
@@ -85,7 +153,6 @@ def build_dual_side_bracket(bracket_id, bracket_name, team_count, next_match_id_
             )
         )
 
-    # مسار اليمين (الفائزون -> 01)
     right_rounds = []
     curr_right = num_initial_matches
     r_idx = 0
@@ -105,7 +172,6 @@ def build_dual_side_bracket(bracket_id, bracket_name, team_count, next_match_id_
         curr_right = next_count
         r_idx += 1
 
-    # مسار اليسار (الخاسرون -> 02)
     left_rounds = []
     curr_left = num_initial_matches
     l_idx = 0
@@ -164,6 +230,21 @@ def sync_matches_from_brackets(data):
             else:
                 m["status"] = "بانتظار الثلاثيات"
                 flat.append(m)
+
+    ko = data.get("knockout") or {}
+    for r in ko.get("rounds", []):
+        for m in r.get("matches", []):
+            t1 = (m.get("team1_name") or "").strip()
+            t2 = (m.get("team2_name") or "").strip()
+            if m.get("status") == "منتهية":
+                flat.append(m)
+            elif t1 and t2:
+                m["status"] = "جارية"
+                flat.append(m)
+            else:
+                m["status"] = "بانتظار الثلاثيات"
+                flat.append(m)
+
     data["matches"] = flat
 
 
@@ -173,24 +254,26 @@ def assign_team_to_target_match(tm, target_slot, team_name):
     prev_t1 = (tm.get("team1_name") or "").strip()
     prev_t2 = (tm.get("team2_name") or "").strip()
 
+    changed = False
     if target_slot == 1 and prev_t1 != team_name:
         tm["team1_name"] = team_name
-        tm["score1"] = 0
-        tm["score2"] = 0
-        tm["winner_name"] = ""
-        tm["loser_name"] = ""
-        tm["status"] = "بانتظار الثلاثيات"
+        changed = True
     elif target_slot == 2 and prev_t2 != team_name:
         tm["team2_name"] = team_name
+        changed = True
+
+    if changed and tm.get("status") != "منتهية":
         tm["score1"] = 0
         tm["score2"] = 0
         tm["winner_name"] = ""
         tm["loser_name"] = ""
-        tm["status"] = "بانتظار الثلاثيات"
 
     if (tm.get("team1_name") or "").strip() and (tm.get("team2_name") or "").strip():
         if tm.get("status") != "منتهية":
             tm["status"] = "جارية"
+    else:
+        if tm.get("status") != "منتهية":
+            tm["status"] = "بانتظار الثلاثيات"
 
 
 def place_into_round_list(rounds_list, round_idx, match_idx, team_name):
@@ -209,7 +292,6 @@ def route_match_outcomes(bracket, m, winner_name, loser_name):
     m_idx = int(m.get("match_index", 0))
 
     if side == "main":
-        # الفائز يذهب لليمين (دور 0)
         right_rounds = bracket.get("right_rounds", [])
         if right_rounds:
             rm_list = right_rounds[0].get("matches", [])
@@ -219,7 +301,6 @@ def route_match_outcomes(bracket, m, winner_name, loser_name):
         else:
             bracket["qualifier_01"] = winner_name
 
-        # الخاسر يذهب لليسار (دور 0)
         left_rounds = bracket.get("left_rounds", [])
         if left_rounds:
             lm_list = left_rounds[0].get("matches", [])
@@ -242,6 +323,16 @@ def route_match_outcomes(bracket, m, winner_name, loser_name):
             place_into_round_list(l_rounds, l_idx + 1, m_idx, winner_name)
         else:
             bracket["qualifier_02"] = winner_name
+
+
+def route_knockout_outcome(ko, m, winner_name):
+    rounds = ko.get("rounds", [])
+    r_idx = int(m.get("round_index", 0))
+    m_idx = int(m.get("match_index", 0))
+    if r_idx + 1 < len(rounds):
+        place_into_round_list(rounds, r_idx + 1, m_idx, winner_name)
+    else:
+        ko["champion"] = winner_name
 
 
 @app.route('/')
@@ -285,6 +376,7 @@ def get_state():
     return jsonify({
         "teams": data["teams"],
         "brackets": data["brackets"],
+        "knockout": data["knockout"],
         "matches": list(reversed(data["matches"])),
     })
 
@@ -392,6 +484,30 @@ def reserve_bracket_teams(bracket_id):
     return jsonify({"status": "ok"})
 
 
+@app.route('/api/knockout/setup', methods=['POST'])
+def setup_knockout():
+    payload = request.get_json(silent=True) or {}
+    team_count = max(2, min(32, int(payload.get("team_count", 4))))
+    slots = payload.get("slots") or []
+
+    data = load_data()
+    next_id_ref = [data.get("next_match_id", 1)]
+    slots_count, padded_slots, rounds = build_knockout_rounds(team_count, slots, next_id_ref)
+
+    data["knockout"] = {
+        "enabled": True,
+        "team_count": team_count,
+        "slots_count": slots_count,
+        "slots": padded_slots,
+        "rounds": rounds,
+        "champion": "",
+    }
+    data["next_match_id"] = next_id_ref[0]
+    sync_matches_from_brackets(data)
+    save_data(data)
+    return jsonify({"status": "ok", "knockout": data["knockout"]})
+
+
 @app.route('/api/matches/update/<int:match_id>', methods=['POST'])
 def update_match(match_id):
     payload = request.get_json(silent=True) or {}
@@ -426,7 +542,35 @@ def update_match(match_id):
 
                 sync_matches_from_brackets(data)
                 save_data(data)
-                return jsonify({"status": "ok"})
+                return jsonify({"status": "ok", "score1": s1, "score2": s2, "match_status": m["status"]})
+
+    ko = data.get("knockout") or {}
+    for r in ko.get("rounds", []):
+        for m in r.get("matches", []):
+            if m["id"] == match_id:
+                m["score1"] = s1
+                m["score2"] = s2
+                m["status"] = status
+                if status == "منتهية":
+                    t1 = (m.get("team1_name") or "").strip()
+                    t2 = (m.get("team2_name") or "").strip()
+                    if s1 > s2:
+                        winner = t1
+                        loser = t2
+                    elif s2 > s1:
+                        winner = t2
+                        loser = t1
+                    else:
+                        winner = chosen_winner if chosen_winner in (t1, t2) else t1
+                        loser = t2 if winner == t1 else t1
+
+                    m["winner_name"] = winner
+                    m["loser_name"] = loser
+                    route_knockout_outcome(ko, m, winner)
+
+                sync_matches_from_brackets(data)
+                save_data(data)
+                return jsonify({"status": "ok", "score1": s1, "score2": s2, "match_status": m["status"]})
 
     return jsonify({"status": "error", "message": "المقابلة غير موجودة"}), 404
 
@@ -461,9 +605,17 @@ def import_tournament():
     if not isinstance(payload.get("teams"), list) or not isinstance(payload.get("brackets"), list):
         return jsonify({"status": "error", "message": "صيغة ملف النسخة الاحتياطية غير صحيحة"}), 400
 
+    ko = payload.get("knockout") or {}
     save_data({
         "teams": payload.get("teams", []),
         "brackets": payload.get("brackets", []),
+        "knockout": {
+            "enabled": bool(ko.get("enabled", False)),
+            "team_count": int(ko.get("team_count", 4)),
+            "slots": ko.get("slots", []),
+            "rounds": ko.get("rounds", []),
+            "champion": ko.get("champion", ""),
+        },
         "matches": payload.get("matches", []),
         "next_team_id": int(payload.get("next_team_id", 1)),
         "next_match_id": int(payload.get("next_match_id", 1)),

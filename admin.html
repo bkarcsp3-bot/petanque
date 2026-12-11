@@ -59,6 +59,35 @@
         .btn-import { background: #7c3aed; }
         .btn-reset { background: #b91c1c; }
 
+        .stage-switch-bar {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .tab-group { display: flex; gap: 8px; }
+        .tab-btn {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #cbd5e1;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: #2563eb;
+            border-color: #60a5fa;
+            color: #fff;
+        }
+
         .setup-grid {
             display: grid;
             grid-template-columns: 1fr 1.6fr;
@@ -102,10 +131,10 @@
         }
         .slots-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
             gap: 6px;
             margin-top: 8px;
-            max-height: 190px;
+            max-height: 195px;
             overflow-y: auto;
         }
         .slot-item {
@@ -126,39 +155,208 @@
             padding: 10px;
             display: flex;
             flex-direction: column;
+            overflow-x: auto;
         }
-        .bracket-card {
-            background: #0f172a;
-            border: 1px solid #334155;
-            border-radius: 10px;
-            padding: 10px;
+
+        .tree-sheet {
+            background: #f8fafc;
+            color: #0f172a;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            min-width: 920px;
+            border: 2px solid #cbd5e1;
+        }
+        .tree-sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
             margin-bottom: 14px;
         }
-        .bracket-title {
-            font-weight: bold;
-            color: #38bdf8;
-            font-size: 1rem;
-            margin-bottom: 10px;
-            text-align: center;
-            padding-bottom: 6px;
-            border-bottom: 1px solid #1e293b;
+        .tree-sheet-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #0f172a;
         }
-        .dual-tree {
+        .tree-badge {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: bold;
+        }
+
+        .bracket-canvas {
             display: grid;
-            grid-template-columns: 1fr 1.2fr 1fr;
+            grid-template-columns: 1fr auto 1.25fr auto 1fr;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .side-stage-stack {
+            display: flex;
             gap: 10px;
+            align-items: stretch;
+        }
+        .stage-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            gap: 10px;
+        }
+        .stage-col-label {
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #475569;
+            margin-bottom: 4px;
+        }
+
+        .connector-col {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            height: 100%;
+            min-height: 220px;
+            padding: 10px 0;
+        }
+        .pair-bracket {
+            width: 24px;
+            height: 64px;
+            border-top: 2px solid #64748b;
+            border-bottom: 2px solid #64748b;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .pair-bracket.right-side {
+            border-left: 2px solid #16a34a;
+            border-top-color: #16a34a;
+            border-bottom-color: #16a34a;
+            margin-right: 2px;
+        }
+        .pair-bracket.right-side::after {
+            content: "◀";
+            position: absolute;
+            left: -9px;
+            font-size: 0.7rem;
+            color: #16a34a;
+        }
+        .pair-bracket.left-side {
+            border-right: 2px solid #dc2626;
+            border-top-color: #dc2626;
+            border-bottom-color: #dc2626;
+            margin-left: 2px;
+        }
+        .pair-bracket.left-side::after {
+            content: "▶";
+            position: absolute;
+            right: -9px;
+            font-size: 0.7rem;
+            color: #dc2626;
+        }
+
+        .center-matches {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .center-match-box {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 6px 8px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+        }
+        .center-code {
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: bold;
+            color: #2563eb;
+            background: #eff6ff;
+            border-radius: 999px;
+            padding: 1px 8px;
+            display: inline-block;
+            margin: 2px auto;
+        }
+        .center-code-wrap { text-align: center; }
+
+        .slot-card {
+            background: #ffffff;
+            border: 2px solid #94a3b8;
+            border-radius: 8px;
+            padding: 5px 8px;
+            font-size: 0.78rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            min-height: 32px;
+        }
+        .slot-card.win-card {
+            border-color: #16a34a;
+            background: #f0fdf4;
+            color: #14532d;
+            font-weight: 700;
+        }
+        .slot-card.lose-card {
+            border-color: #dc2626;
+            background: #fef2f2;
+            color: #7f1d1d;
+        }
+        .slot-card.empty-card {
+            border-style: dashed;
+            border-color: #cbd5e1;
+            color: #94a3b8;
+        }
+        .mark-ok { color: #16a34a; font-weight: 800; }
+        .mark-no { color: #dc2626; font-weight: 800; }
+        .score-chip {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-size: 0.74rem;
+            font-weight: bold;
+        }
+
+        .qual-pill {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+        .qual-pill.q01 {
+            background: #dcfce7;
+            border: 2px solid #16a34a;
+            color: #14532d;
+        }
+        .qual-pill.q02 {
+            background: #fee2e2;
+            border: 2px solid #dc2626;
+            color: #7f1d1d;
+        }
+
+        .ko-rounds-grid {
+            display: grid;
+            gap: 12px;
             align-items: start;
         }
-        @media (max-width: 1050px) { .dual-tree { grid-template-columns: 1fr; } }
-
-        .side-col {
-            background: #1e293b;
+        .ko-round-col {
+            background: #0f172a;
             border: 1px solid #334155;
             border-radius: 8px;
             padding: 8px;
         }
-        .side-title-right {
-            background: #15803d;
+        .ko-round-title {
+            background: #7c3aed;
             color: #fff;
             padding: 5px 8px;
             border-radius: 6px;
@@ -167,72 +365,31 @@
             text-align: center;
             margin-bottom: 8px;
         }
-        .side-title-center {
-            background: #1d4ed8;
-            color: #fff;
-            padding: 5px 8px;
-            border-radius: 6px;
-            font-size: 0.84rem;
-            font-weight: bold;
-            text-align: center;
-            margin-bottom: 8px;
-        }
-        .side-title-left {
-            background: #b91c1c;
-            color: #fff;
-            padding: 5px 8px;
-            border-radius: 6px;
-            font-size: 0.84rem;
-            font-weight: bold;
-            text-align: center;
-            margin-bottom: 8px;
-        }
-
-        .match-box {
-            background: #0f172a;
-            border: 1px solid #334155;
-            border-radius: 6px;
-            padding: 6px 8px;
-            margin-bottom: 6px;
-            font-size: 0.78rem;
-        }
-        .team-line {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 2px 4px;
-            margin-bottom: 2px;
-        }
-        .win-mark { color: #22c55e; font-weight: bold; }
-        .lose-mark { color: #ef4444; font-weight: bold; }
-        .match-foot {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.7rem;
-            color: #94a3b8;
-        }
-        .qual-box {
-            margin-top: 8px;
-            padding: 7px 10px;
+        .ko-match-box {
+            background: #1e293b;
+            border: 1px solid #475569;
             border-radius: 7px;
-            font-weight: bold;
-            font-size: 0.85rem;
-            text-align: center;
+            padding: 7px;
+            margin-bottom: 7px;
+            font-size: 0.8rem;
         }
-        .qual-01 {
+        .ko-team-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 5px;
+            border-radius: 4px;
+            background: #0f172a;
+            margin-bottom: 3px;
+        }
+        .champion-banner {
+            margin-top: 10px;
             background: #14532d;
-            border: 1px solid #22c55e;
+            border: 2px solid #22c55e;
             color: #dcfce7;
-        }
-        .qual-02 {
-            background: #7f1d1d;
-            border: 1px solid #ef4444;
-            color: #fee2e2;
-        }
-        .round-sub-label {
-            font-size: 0.74rem;
-            color: #94a3b8;
-            margin: 6px 0 4px 0;
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1rem;
             font-weight: bold;
         }
 
@@ -265,33 +422,66 @@
     </div>
 </div>
 
-<div class="setup-grid">
-    <div class="panel">
-        <div class="panel-title">1. إعداد الجداول وعدد الثلاثيات مسبقاً</div>
-        <div class="row-flex">
-            <label style="font-size:0.82rem;">عدد الجداول:</label>
-            <input type="number" id="numBracketsInput" min="1" max="16" value="1" style="width:75px;">
-            <label style="font-size:0.82rem;">ثلاثيات في كل جدول:</label>
-            <input type="number" id="teamsPerBracketInput" min="2" max="64" value="8" style="width:75px;">
-            <button class="btn-primary" onclick="setupBrackets()">إنشاء الجداول</button>
-        </div>
-        <div style="color:#94a3b8;font-size:0.76rem;margin-top:6px;">
-            الفائز في المواجهة يتجه لليمين (نحو 01) والخاسر يتجه لليسار (نحو 02) لمقابلة خاسر آخر.
-        </div>
+<div class="stage-switch-bar">
+    <div class="tab-group">
+        <button id="tabGroups" class="tab-btn active" onclick="switchStageView('groups')">1. دور المجموعات</button>
+        <button id="tabKnockout" class="tab-btn" onclick="switchStageView('knockout')">2. الدور الثاني (الإقصائيات)</button>
     </div>
-
-    <div class="panel">
-        <div class="panel-title">2. حجز الثلاثيات من القائمة داخل الجدول المختار</div>
-        <div class="row-flex">
-            <select id="bracketSelect" onchange="renderSlotInputs(true)" style="min-width:150px;"></select>
-            <button class="btn-primary" onclick="reserveTeams()">حجز الثلاثيات وتوليد المقابلات</button>
-        </div>
-        <div id="slotInputsContainer" class="slots-grid"></div>
+    <div style="font-size:0.8rem;color:#94a3b8;">
+        المتأهلون المكتشفون من المجموعات: <strong id="qualifiersBadge" style="color:#38bdf8;">0</strong>
     </div>
 </div>
 
-<div class="board-wrap">
-    <div id="bracketsContainer">جاري التحميل...</div>
+<div id="groupsSection">
+    <div class="setup-grid">
+        <div class="panel">
+            <div class="panel-title">1. إعداد المجموعات وعدد الثلاثيات مسبقاً</div>
+            <div class="row-flex">
+                <label style="font-size:0.82rem;">عدد الجداول:</label>
+                <input type="number" id="numBracketsInput" min="1" max="16" value="1" style="width:75px;">
+                <label style="font-size:0.82rem;">ثلاثيات في كل جدول:</label>
+                <input type="number" id="teamsPerBracketInput" min="2" max="64" value="8" style="width:75px;">
+                <button class="btn-primary" onclick="setupBrackets()">إنشاء الجداول</button>
+            </div>
+            <div style="color:#94a3b8;font-size:0.76rem;margin-top:6px;">
+                الفائز في المواجهة يتجه لليمين (نحو 01) والخاسر يتجه لليسار (نحو 02) لمقابلة خاسر آخر.
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">2. حجز الثلاثيات من القائمة داخل الجدول المختار</div>
+            <div class="row-flex">
+                <select id="bracketSelect" onchange="renderSlotInputs(true)" style="min-width:150px;"></select>
+                <button class="btn-primary" onclick="reserveTeams()">حجز الثلاثيات وتوليد المقابلات</button>
+            </div>
+            <div id="slotInputsContainer" class="slots-grid"></div>
+        </div>
+    </div>
+
+    <div class="board-wrap">
+        <div id="bracketsContainer">جاري التحميل...</div>
+    </div>
+</div>
+
+<div id="knockoutSection" style="display:none;">
+    <div class="panel" style="margin-bottom:10px;">
+        <div class="panel-title">إعداد الدور الثاني (الإقصائيات) من الفائزين في المجموعات</div>
+        <div class="row-flex">
+            <label style="font-size:0.82rem;">عدد المتأهلين في الإقصائيات:</label>
+            <select id="koTeamCountSelect" onchange="renderKoSlots(true)">
+                <option value="4">4 ثلاثيات (نصف النهائي ← النهائي)</option>
+                <option value="8">8 ثلاثيات (ربع النهائي ← نصف النهائي ← النهائي)</option>
+                <option value="16">16 ثلاثية (ثمن النهائي ← ربع النهائي ← نصف النهائي ← النهائي)</option>
+                <option value="2">2 ثلاثية (النهائي مباشرة)</option>
+            </select>
+            <button class="btn-primary" onclick="buildKnockout()">فتح / توليد جدول الإقصائيات</button>
+        </div>
+        <div id="koSlotsContainer" class="slots-grid"></div>
+    </div>
+
+    <div class="board-wrap">
+        <div id="koBoardContainer">اختر المتأهلين من الفائزين في المجموعات ثم اضغط "فتح / توليد جدول الإقصائيات".</div>
+    </div>
 </div>
 
 <footer class="app-footer">نظام من اعداد محمدي بكار - الخيثر -البيض</footer>
@@ -317,16 +507,55 @@
     updateClock();
     setInterval(updateClock, 1000);
 
+    let currentStageView = "groups";
     let currentBrackets = [];
+    let currentKnockout = { enabled: false, team_count: 4, slots: [], rounds: [], champion: "" };
     let registeredTeams = [];
     let draftSlotsByBracket = {};
+    let draftKoSlots = null;
+
+    function switchStageView(stage) {
+        currentStageView = stage;
+        document.getElementById('tabGroups').classList.toggle('active', stage === 'groups');
+        document.getElementById('tabKnockout').classList.toggle('active', stage === 'knockout');
+        document.getElementById('groupsSection').style.display = stage === 'groups' ? 'block' : 'none';
+        document.getElementById('knockoutSection').style.display = stage === 'knockout' ? 'block' : 'none';
+        if (stage === 'knockout') {
+            renderKoSlots(true);
+            renderKnockoutBoard();
+        }
+    }
+
+    function getQualifiedFromGroups() {
+        const list = [];
+        currentBrackets.forEach(b => {
+            if (b.qualifier_01 && !list.includes(b.qualifier_01)) list.push(b.qualifier_01);
+            if (b.qualifier_02 && !list.includes(b.qualifier_02)) list.push(b.qualifier_02);
+            (b.right_rounds || []).forEach(r => {
+                (r.matches || []).forEach(m => {
+                    if (m.winner_name && !list.includes(m.winner_name)) list.push(m.winner_name);
+                });
+            });
+            (b.left_rounds || []).forEach(r => {
+                (r.matches || []).forEach(m => {
+                    if (m.winner_name && !list.includes(m.winner_name)) list.push(m.winner_name);
+                });
+            });
+        });
+        return list;
+    }
 
     function captureCurrentDraftSlots() {
         const selId = document.getElementById('bracketSelect').value;
-        if (!selId) return;
-        const selects = [...document.querySelectorAll('.slot-name-select')];
-        if (selects.length) {
-            draftSlotsByBracket[selId] = selects.map(s => s.value);
+        if (selId) {
+            const selects = [...document.querySelectorAll('.slot-name-select')];
+            if (selects.length) {
+                draftSlotsByBracket[selId] = selects.map(s => s.value);
+            }
+        }
+        const koSelects = [...document.querySelectorAll('.ko-slot-select')];
+        if (koSelects.length) {
+            draftKoSlots = koSelects.map(s => s.value);
         }
     }
 
@@ -383,6 +612,43 @@
         draftSlotsByBracket[bracketId] = selects.map(s => s.value);
     }
 
+    function renderKoSlots(forceRebuild = false) {
+        const count = Number(document.getElementById('koTeamCountSelect').value || 4);
+        const container = document.getElementById('koSlotsContainer');
+        const existing = [...container.querySelectorAll('.ko-slot-select')];
+        if (!forceRebuild && existing.length === count) return;
+
+        const qualified = getQualifiedFromGroups();
+        const otherTeams = registeredTeams.map(t => t.name).filter(n => !qualified.includes(n));
+        const savedSlots = currentKnockout.slots || [];
+
+        container.innerHTML = Array.from({ length: count }, (_, idx) => {
+            const chosen = (draftKoSlots && draftKoSlots[idx] !== undefined)
+                ? draftKoSlots[idx]
+                : (savedSlots[idx] || qualified[idx] || "");
+
+            let opts = '<option value="">-- اختر فائزاً من المجموعات --</option>';
+            if (qualified.length) {
+                opts += '<optgroup label="المتأهلون / الفائزون في المجموعات">' +
+                    qualified.map(name => `<option value="${name.replace(/"/g, '&quot;')}" ${chosen === name ? 'selected' : ''}>${name}</option>`).join('') +
+                    '</optgroup>';
+            }
+            if (otherTeams.length) {
+                opts += '<optgroup label="بقية الثلاثيات المسجلة">' +
+                    otherTeams.map(name => `<option value="${name.replace(/"/g, '&quot;')}" ${chosen === name ? 'selected' : ''}>${name}</option>`).join('') +
+                    '</optgroup>';
+            }
+
+            return `
+            <div class="slot-item">
+                <label>متأهل إقصائيات #${idx + 1}</label>
+                <select class="ko-slot-select" onchange="draftKoSlots=[...[...document.querySelectorAll('.ko-slot-select')].map(s=>s.value)]">
+                    ${opts}
+                </select>
+            </div>`;
+        }).join('');
+    }
+
     async function setupBrackets() {
         const num_brackets = Number(document.getElementById('numBracketsInput').value || 1);
         const teams_per_bracket = Number(document.getElementById('teamsPerBracketInput').value || 8);
@@ -409,38 +675,74 @@
         await loadState(true);
     }
 
-    function renderMatchCard(m) {
-        const t1 = m.team1_name || 'بانتظار...';
-        const t2 = m.team2_name || 'بانتظار...';
-        const w = m.winner_name || '';
-        const l = m.loser_name || '';
+    async function buildKnockout() {
+        const team_count = Number(document.getElementById('koTeamCountSelect').value || 4);
+        const selects = [...document.querySelectorAll('.ko-slot-select')];
+        const slots = selects.map(s => s.value.trim());
+        await fetch('/api/knockout/setup', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ team_count, slots })
+        });
+        draftKoSlots = null;
+        await loadState(true);
+    }
 
-        const t1Mark = w && w === m.team1_name ? '<span class="win-mark">✓</span>' : (l && l === m.team1_name ? '<span class="lose-mark">✕</span>' : '');
-        const t2Mark = w && w === m.team2_name ? '<span class="win-mark">✓</span>' : (l && l === m.team2_name ? '<span class="lose-mark">✕</span>' : '');
-
+    function renderTeamSlotCard(name, score, isWin, isLose) {
+        const hasTeam = Boolean(name && name.trim());
+        const cls = !hasTeam ? 'empty-card' : (isWin ? 'win-card' : (isLose ? 'lose-card' : ''));
+        const mark = isWin ? '<span class="mark-ok">✓</span>' : (isLose ? '<span class="mark-no">✕</span>' : '');
+        const label = hasTeam ? name : 'بانتظار...';
         return `
-        <div class="match-box">
-            <div class="team-line">
-                <span>${t1Mark} ${t1}</span>
-                <strong>${m.score1}</strong>
-            </div>
-            <div class="team-line">
-                <span>${t2Mark} ${t2}</span>
-                <strong>${m.score2}</strong>
-            </div>
-            <div class="match-foot">
-                <span>${m.code_label || ''} · ${m.pitch_number}</span>
-                <span>${m.status}</span>
-            </div>
+        <div class="slot-card ${cls}">
+            <span>${mark} ${label}</span>
+            <span class="score-chip">${score ?? 0}</span>
         </div>`;
     }
 
-    function renderRoundsSection(rounds) {
-        if (!rounds || !rounds.length) return '';
-        return rounds.map(r => `
-            <div class="round-sub-label">${r.round_name}</div>
-            ${r.matches.map(renderMatchCard).join('')}
-        `).join('');
+    function renderCenterMatchBox(m) {
+        const w = m.winner_name || '';
+        const l = m.loser_name || '';
+        return `
+        <div class="center-match-box">
+            ${renderTeamSlotCard(m.team1_name, m.score1, w && w === m.team1_name, l && l === m.team1_name)}
+            <div class="center-code-wrap"><span class="center-code">${m.code_label || ''} · ${m.pitch_number}</span></div>
+            ${renderTeamSlotCard(m.team2_name, m.score2, w && w === m.team2_name, l && l === m.team2_name)}
+        </div>`;
+    }
+
+    function renderSideTree(rounds, direction) {
+        if (!rounds || !rounds.length) {
+            return '<div class="stage-column"></div>';
+        }
+        const orderedRounds = direction === 'right' ? [...rounds].reverse() : rounds;
+        let parts = [];
+
+        orderedRounds.forEach((r, idx) => {
+            const cardsHtml = (r.matches || []).map(m => {
+                const winner = m.winner_name || '';
+                const teamLabel = m.status === 'منتهية' && winner ? winner : (m.team1_name || m.team2_name || '');
+                const scoreVal = m.status === 'منتهية' ? Math.max(m.score1 || 0, m.score2 || 0) : (m.score1 || 0);
+                return renderTeamSlotCard(teamLabel, scoreVal, m.status === 'منتهية' && Boolean(winner), false);
+            }).join('');
+
+            parts.push(`
+                <div class="stage-column">
+                    <div class="stage-col-label">${r.round_name}</div>
+                    ${cardsHtml}
+                </div>
+            `);
+
+            if (idx < orderedRounds.length - 1) {
+                const pairsCount = Math.max(1, Math.floor((r.matches || []).length / 2));
+                const bracketsHtml = Array.from({ length: pairsCount }, () =>
+                    `<div class="pair-bracket ${direction === 'right' ? 'right-side' : 'left-side'}"></div>`
+                ).join('');
+                parts.push(`<div class="connector-col">${bracketsHtml}</div>`);
+            }
+        });
+
+        return `<div class="side-stage-stack">${parts.join('')}</div>`;
     }
 
     function renderBrackets() {
@@ -450,29 +752,84 @@
             return;
         }
 
-        container.innerHTML = currentBrackets.map(b => `
-            <div class="bracket-card">
-                <div class="bracket-title">${b.name} — (${b.team_count} ثلاثيات)</div>
-                <div class="dual-tree">
-                    <div class="side-col">
-                        <div class="side-title-right">مسار الفائزين (← 01)</div>
-                        ${renderRoundsSection(b.right_rounds)}
-                        <div class="qual-box qual-01">01 : ${b.qualifier_01 || 'بانتظار المتأهل'}</div>
+        container.innerHTML = currentBrackets.map(b => {
+            const mainCount = Math.max(1, (b.main_matches || []).length);
+            const rightConnectors = Array.from({ length: Math.max(1, Math.floor(mainCount / 2)) }, () =>
+                '<div class="pair-bracket right-side"></div>'
+            ).join('');
+            const leftConnectors = Array.from({ length: Math.max(1, Math.floor(mainCount / 2)) }, () =>
+                '<div class="pair-bracket left-side"></div>'
+            ).join('');
+
+            return `
+            <div class="tree-sheet">
+                <div class="tree-sheet-header">
+                    <div class="tree-sheet-title">${b.name}</div>
+                    <span class="tree-badge">${b.team_count} ثلاثيات · شجرة مزدوجة</span>
+                </div>
+
+                <div class="bracket-canvas">
+                    <div>
+                        ${renderSideTree(b.right_rounds, 'right')}
+                        <div class="qual-pill q01">01 : ${b.qualifier_01 || 'بانتظار المتأهل'}</div>
                     </div>
 
-                    <div class="side-col">
-                        <div class="side-title-center">المواجهات الأساسية</div>
-                        ${(b.main_matches || []).map(renderMatchCard).join('')}
+                    <div class="connector-col">${rightConnectors}</div>
+
+                    <div class="center-matches">
+                        ${(b.main_matches || []).map(renderCenterMatchBox).join('')}
                     </div>
 
-                    <div class="side-col">
-                        <div class="side-title-left">مسار الخاسرين (02 →)</div>
-                        ${renderRoundsSection(b.left_rounds)}
-                        <div class="qual-box qual-02">02 : ${b.qualifier_02 || 'بانتظار المتأهل'}</div>
+                    <div class="connector-col">${leftConnectors}</div>
+
+                    <div>
+                        ${renderSideTree(b.left_rounds, 'left')}
+                        <div class="qual-pill q02">02 : ${b.qualifier_02 || 'بانتظار المتأهل'}</div>
                     </div>
                 </div>
+            </div>`;
+        }).join('');
+    }
+
+    function renderKnockoutBoard() {
+        const container = document.getElementById('koBoardContainer');
+        const rounds = currentKnockout.rounds || [];
+        if (!currentKnockout.enabled || !rounds.length) {
+            container.innerHTML = "<p style='color:#94a3b8;text-align:center;'>لم يتم توليد جدول الإقصائيات بعد.</p>";
+            return;
+        }
+
+        const cols = Math.max(1, rounds.length);
+        const champHtml = currentKnockout.champion
+            ? `<div class="champion-banner">بطل الدورة: ${currentKnockout.champion}</div>`
+            : '';
+
+        container.innerHTML = `
+            <div class="ko-rounds-grid" style="grid-template-columns: repeat(${cols}, minmax(220px, 1fr));">
+                ${rounds.map(r => `
+                    <div class="ko-round-col">
+                        <div class="ko-round-title">${r.round_name}</div>
+                        ${(r.matches || []).map(m => `
+                            <div class="ko-match-box">
+                                <div class="ko-team-row">
+                                    <span>${m.winner_name && m.winner_name === m.team1_name ? '<span class="mark-ok">✓</span> ' : ''}${m.team1_name || 'بانتظار...'}</span>
+                                    <strong>${m.score1}</strong>
+                                </div>
+                                <div class="ko-team-row">
+                                    <span>${m.winner_name && m.winner_name === m.team2_name ? '<span class="mark-ok">✓</span> ' : ''}${m.team2_name || 'بانتظار...'}</span>
+                                    <strong>${m.score2}</strong>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#94a3b8;margin-top:4px;">
+                                    <span>${m.pitch_number}</span>
+                                    <span>${m.status}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `).join('')}
             </div>
-        `).join('');
+            ${champHtml}
+        `;
     }
 
     async function loadState(forceSlotsRender = false) {
@@ -480,9 +837,18 @@
         const res = await fetch('/api/state');
         const data = await res.json();
         currentBrackets = data.brackets || [];
+        currentKnockout = data.knockout || { enabled: false, team_count: 4, slots: [], rounds: [], champion: "" };
         registeredTeams = data.teams || [];
+
+        const qualified = getQualifiedFromGroups();
+        document.getElementById('qualifiersBadge').innerText = qualified.length;
+
         renderBracketSelect(forceSlotsRender);
         renderBrackets();
+        if (currentStageView === 'knockout') {
+            renderKoSlots(forceSlotsRender);
+            renderKnockoutBoard();
+        }
     }
 
     function exportBackup() {

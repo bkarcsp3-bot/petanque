@@ -159,12 +159,12 @@
         }
 
         .tree-sheet {
-            background: #f8fafc;
+            background: #ffffff;
             color: #0f172a;
             border-radius: 12px;
-            padding: 16px;
+            padding: 16px 18px;
             margin-bottom: 14px;
-            min-width: 920px;
+            min-width: 980px;
             border: 2px solid #cbd5e1;
         }
         .tree-sheet-header {
@@ -176,172 +176,206 @@
             margin-bottom: 14px;
         }
         .tree-sheet-title {
-            font-size: 1.25rem;
+            font-size: 1.35rem;
             font-weight: 800;
             color: #0f172a;
         }
         .tree-badge {
-            background: #e2e8f0;
+            background: #f1f5f9;
             color: #334155;
             padding: 4px 10px;
             border-radius: 999px;
             font-size: 0.78rem;
             font-weight: bold;
+            border: 1px solid #cbd5e1;
         }
 
-        .bracket-canvas {
+        .bracket-rows-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .match-tier-row {
             display: grid;
-            grid-template-columns: 1fr auto 1.25fr auto 1fr;
+            grid-template-columns: 1fr 42px 1.25fr 42px 1fr;
             align-items: center;
-            gap: 6px;
+            min-height: 92px;
         }
 
-        .side-stage-stack {
-            display: flex;
-            gap: 10px;
-            align-items: stretch;
-        }
-        .stage-column {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-around;
-            gap: 10px;
-        }
-        .stage-col-label {
-            text-align: center;
-            font-size: 0.75rem;
-            font-weight: bold;
-            color: #475569;
-            margin-bottom: 4px;
-        }
-
-        .connector-col {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-around;
-            align-items: center;
-            height: 100%;
-            min-height: 220px;
-            padding: 10px 0;
-        }
-        .pair-bracket {
-            width: 24px;
-            height: 64px;
-            border-top: 2px solid #64748b;
-            border-bottom: 2px solid #64748b;
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-        .pair-bracket.right-side {
-            border-left: 2px solid #16a34a;
-            border-top-color: #16a34a;
-            border-bottom-color: #16a34a;
-            margin-right: 2px;
-        }
-        .pair-bracket.right-side::after {
-            content: "◀";
-            position: absolute;
-            left: -9px;
-            font-size: 0.7rem;
-            color: #16a34a;
-        }
-        .pair-bracket.left-side {
-            border-right: 2px solid #dc2626;
-            border-top-color: #dc2626;
-            border-bottom-color: #dc2626;
-            margin-left: 2px;
-        }
-        .pair-bracket.left-side::after {
-            content: "▶";
-            position: absolute;
-            right: -9px;
-            font-size: 0.7rem;
-            color: #dc2626;
-        }
-
-        .center-matches {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .center-match-box {
+        .center-box {
             background: #ffffff;
             border: 2px solid #cbd5e1;
             border-radius: 10px;
             padding: 6px 8px;
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
         }
-        .center-code {
+        .center-code-wrap {
             text-align: center;
-            font-size: 0.72rem;
-            font-weight: bold;
-            color: #2563eb;
-            background: #eff6ff;
-            border-radius: 999px;
-            padding: 1px 8px;
-            display: inline-block;
-            margin: 2px auto;
+            margin: 3px 0;
         }
-        .center-code-wrap { text-align: center; }
+        .center-code {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: #1e293b;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            padding: 1px 10px;
+        }
 
-        .slot-card {
+        .team-box {
             background: #ffffff;
             border: 2px solid #94a3b8;
-            border-radius: 8px;
-            padding: 5px 8px;
+            border-radius: 7px;
+            padding: 4px 8px;
             font-size: 0.78rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 6px;
-            min-height: 32px;
+            min-height: 28px;
         }
-        .slot-card.win-card {
+        .team-box.win-box {
             border-color: #16a34a;
             background: #f0fdf4;
             color: #14532d;
             font-weight: 700;
         }
-        .slot-card.lose-card {
+        .team-box.lose-box {
             border-color: #dc2626;
             background: #fef2f2;
             color: #7f1d1d;
         }
-        .slot-card.empty-card {
+        .team-box.yellow-box {
+            border-color: #eab308;
+            background: #fefce8;
+            color: #713f12;
+            font-weight: 700;
+        }
+        .team-box.purple-box {
+            border-color: #9333ea;
+            background: #faf5ff;
+            color: #581c87;
+            font-weight: 700;
+        }
+        .team-box.empty-box {
             border-style: dashed;
             border-color: #cbd5e1;
             color: #94a3b8;
         }
-        .mark-ok { color: #16a34a; font-weight: 800; }
-        .mark-no { color: #dc2626; font-weight: 800; }
-        .score-chip {
+
+        .score-badge {
             background: #0f172a;
             color: #38bdf8;
             padding: 1px 6px;
             border-radius: 5px;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: bold;
         }
+        .ok-icon { color: #16a34a; font-weight: 900; }
+        .no-icon { color: #dc2626; font-weight: 900; }
 
-        .qual-pill {
-            margin-top: 8px;
-            padding: 8px 10px;
+        .arrow-cell {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            min-height: 86px;
+            padding: 6px 0;
+        }
+        .line-link {
+            height: 24px;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        .line-link.right-dir {
+            justify-content: flex-start;
+        }
+        .line-link.right-dir::before {
+            content: "";
+            flex: 1;
+            height: 2px;
+            background: #16a34a;
+        }
+        .line-link.right-dir::after {
+            content: "◀";
+            color: #16a34a;
+            font-size: 0.75rem;
+            margin-right: -2px;
+        }
+
+        .line-link.left-dir {
+            justify-content: flex-end;
+        }
+        .line-link.left-dir::before {
+            content: "";
+            flex: 1;
+            height: 2px;
+            background: #dc2626;
+        }
+        .line-link.left-dir::after {
+            content: "▶";
+            color: #dc2626;
+            font-size: 0.75rem;
+            margin-left: -2px;
+        }
+
+        .side-stage-stack {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stage-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .stage-col-head {
+            text-align: center;
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: #475569;
+            margin-bottom: 2px;
+        }
+        .stage-slot-holder {
+            min-height: 92px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .finals-row {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 2px dashed #cbd5e1;
+            align-items: center;
+        }
+        .final-box-01 {
+            border: 2.5px solid #15803d;
+            background: #f0fdf4;
+            color: #14532d;
             border-radius: 10px;
+            padding: 10px 12px;
             text-align: center;
             font-weight: 800;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
         }
-        .qual-pill.q01 {
-            background: #dcfce7;
-            border: 2px solid #16a34a;
-            color: #14532d;
-        }
-        .qual-pill.q02 {
-            background: #fee2e2;
-            border: 2px solid #dc2626;
+        .final-box-02 {
+            border: 2.5px solid #b91c1c;
+            background: #fef2f2;
             color: #7f1d1d;
+            border-radius: 10px;
+            padding: 10px 12px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.95rem;
         }
 
         .ko-rounds-grid {
@@ -444,7 +478,7 @@
                 <button class="btn-primary" onclick="setupBrackets()">إنشاء الجداول</button>
             </div>
             <div style="color:#94a3b8;font-size:0.76rem;margin-top:6px;">
-                الفائز في المواجهة يتجه لليمين (نحو 01) والخاسر يتجه لليسار (نحو 02) لمقابلة خاسر آخر.
+                اليمين متجه نحو (01) واليسار متجه نحو (02) بأسهم واضحة لكل خانة.
             </div>
         </div>
 
@@ -688,15 +722,19 @@
         await loadState(true);
     }
 
-    function renderTeamSlotCard(name, score, isWin, isLose) {
+    function renderTeamBox(name, score, isWin, isLose, tintClass = '') {
         const hasTeam = Boolean(name && name.trim());
-        const cls = !hasTeam ? 'empty-card' : (isWin ? 'win-card' : (isLose ? 'lose-card' : ''));
-        const mark = isWin ? '<span class="mark-ok">✓</span>' : (isLose ? '<span class="mark-no">✕</span>' : '');
+        let cls = tintClass || '';
+        if (!hasTeam) cls = 'empty-box';
+        else if (isWin) cls = 'win-box';
+        else if (isLose) cls = 'lose-box';
+
+        const icon = isWin ? '<span class="ok-icon">✓</span>' : (isLose ? '<span class="no-icon">✕</span>' : '');
         const label = hasTeam ? name : 'بانتظار...';
         return `
-        <div class="slot-card ${cls}">
-            <span>${mark} ${label}</span>
-            <span class="score-chip">${score ?? 0}</span>
+        <div class="team-box ${cls}">
+            <span>${icon} ${label}</span>
+            <span class="score-badge">${score ?? 0}</span>
         </div>`;
     }
 
@@ -704,45 +742,46 @@
         const w = m.winner_name || '';
         const l = m.loser_name || '';
         return `
-        <div class="center-match-box">
-            ${renderTeamSlotCard(m.team1_name, m.score1, w && w === m.team1_name, l && l === m.team1_name)}
+        <div class="center-box">
+            ${renderTeamBox(m.team1_name, m.score1, w && w === m.team1_name, l && l === m.team1_name)}
             <div class="center-code-wrap"><span class="center-code">${m.code_label || ''} · ${m.pitch_number}</span></div>
-            ${renderTeamSlotCard(m.team2_name, m.score2, w && w === m.team2_name, l && l === m.team2_name)}
+            ${renderTeamBox(m.team2_name, m.score2, w && w === m.team2_name, l && l === m.team2_name)}
         </div>`;
     }
 
-    function renderSideTree(rounds, direction) {
-        if (!rounds || !rounds.length) {
-            return '<div class="stage-column"></div>';
-        }
+    function getRoundSlotForMainRow(roundObj, mainRowIdx, totalMainRows) {
+        const matches = roundObj.matches || [];
+        if (!matches.length) return null;
+        const matchIdx = Math.floor((mainRowIdx / Math.max(1, totalMainRows)) * matches.length);
+        const m = matches[Math.min(matchIdx, matches.length - 1)];
+        const isFirstHalfInPair = ((mainRowIdx % 2) === 0);
+        const name = isFirstHalfInPair ? (m.team1_name || m.winner_name || '') : (m.team2_name || m.winner_name || '');
+        const score = isFirstHalfInPair ? (m.score1 ?? 0) : (m.score2 ?? 0);
+        const isWin = Boolean(m.winner_name && m.winner_name === name);
+        return { name, score, isWin };
+    }
+
+    function renderSideColumnStack(rounds, direction, totalMainRows) {
+        if (!rounds || !rounds.length) return '<div></div>';
         const orderedRounds = direction === 'right' ? [...rounds].reverse() : rounds;
-        let parts = [];
-
-        orderedRounds.forEach((r, idx) => {
-            const cardsHtml = (r.matches || []).map(m => {
-                const winner = m.winner_name || '';
-                const teamLabel = m.status === 'منتهية' && winner ? winner : (m.team1_name || m.team2_name || '');
-                const scoreVal = m.status === 'منتهية' ? Math.max(m.score1 || 0, m.score2 || 0) : (m.score1 || 0);
-                return renderTeamSlotCard(teamLabel, scoreVal, m.status === 'منتهية' && Boolean(winner), false);
-            }).join('');
-
-            parts.push(`
-                <div class="stage-column">
-                    <div class="stage-col-label">${r.round_name}</div>
-                    ${cardsHtml}
-                </div>
-            `);
-
-            if (idx < orderedRounds.length - 1) {
-                const pairsCount = Math.max(1, Math.floor((r.matches || []).length / 2));
-                const bracketsHtml = Array.from({ length: pairsCount }, () =>
-                    `<div class="pair-bracket ${direction === 'right' ? 'right-side' : 'left-side'}"></div>`
-                ).join('');
-                parts.push(`<div class="connector-col">${bracketsHtml}</div>`);
-            }
-        });
-
-        return `<div class="side-stage-stack">${parts.join('')}</div>`;
+        return `
+        <div class="side-stage-stack">
+            ${orderedRounds.map((r, rPos) => {
+                const tintClass = (rPos % 2 === 0) ? 'yellow-box' : 'purple-box';
+                const rowsHtml = Array.from({ length: totalMainRows }, (_, idx) => {
+                    const slotData = getRoundSlotForMainRow(r, idx, totalMainRows);
+                    const boxHtml = slotData
+                        ? renderTeamBox(slotData.name, slotData.score, slotData.isWin, false, tintClass)
+                        : renderTeamBox('', 0, false, false, '');
+                    return `<div class="stage-slot-holder">${boxHtml}</div>`;
+                }).join('');
+                return `
+                <div class="stage-col">
+                    <div class="stage-col-head">${r.round_name}</div>
+                    ${rowsHtml}
+                </div>`;
+            }).join('')}
+        </div>`;
     }
 
     function renderBrackets() {
@@ -753,13 +792,44 @@
         }
 
         container.innerHTML = currentBrackets.map(b => {
-            const mainCount = Math.max(1, (b.main_matches || []).length);
-            const rightConnectors = Array.from({ length: Math.max(1, Math.floor(mainCount / 2)) }, () =>
-                '<div class="pair-bracket right-side"></div>'
-            ).join('');
-            const leftConnectors = Array.from({ length: Math.max(1, Math.floor(mainCount / 2)) }, () =>
-                '<div class="pair-bracket left-side"></div>'
-            ).join('');
+            const mainMatches = b.main_matches || [];
+            const totalRows = Math.max(1, mainMatches.length);
+
+            const tierRowsHtml = mainMatches.map((m, idx) => `
+                <div class="match-tier-row">
+                    <div class="stage-slot-holder">
+                        ${renderTeamBox(
+                            (b.right_rounds?.[0]?.matches?.[Math.floor(idx / 2)]?.[idx % 2 === 0 ? 'team1_name' : 'team2_name']) || '',
+                            (b.right_rounds?.[0]?.matches?.[Math.floor(idx / 2)]?.[idx % 2 === 0 ? 'score1' : 'score2']) ?? 0,
+                            false,
+                            false,
+                            'yellow-box'
+                        )}
+                    </div>
+
+                    <div class="arrow-cell">
+                        <div class="line-link right-dir"></div>
+                        <div class="line-link right-dir"></div>
+                    </div>
+
+                    <div>${renderCenterMatchBox(m)}</div>
+
+                    <div class="arrow-cell">
+                        <div class="line-link left-dir"></div>
+                        <div class="line-link left-dir"></div>
+                    </div>
+
+                    <div class="stage-slot-holder">
+                        ${renderTeamBox(
+                            (b.left_rounds?.[0]?.matches?.[Math.floor(idx / 2)]?.[idx % 2 === 0 ? 'team1_name' : 'team2_name']) || '',
+                            (b.left_rounds?.[0]?.matches?.[Math.floor(idx / 2)]?.[idx % 2 === 0 ? 'score1' : 'score2']) ?? 0,
+                            false,
+                            false,
+                            'yellow-box'
+                        )}
+                    </div>
+                </div>
+            `).join('');
 
             return `
             <div class="tree-sheet">
@@ -768,24 +838,27 @@
                     <span class="tree-badge">${b.team_count} ثلاثيات · شجرة مزدوجة</span>
                 </div>
 
-                <div class="bracket-canvas">
+                <div style="display:grid;grid-template-columns:1fr 42px 1.25fr 42px 1fr;gap:0;align-items:start;">
                     <div>
-                        ${renderSideTree(b.right_rounds, 'right')}
-                        <div class="qual-pill q01">01 : ${b.qualifier_01 || 'بانتظار المتأهل'}</div>
+                        <div class="stage-col-head">مسار الفائزين (يمين)</div>
+                        ${renderSideColumnStack(b.right_rounds, 'right', totalRows)}
                     </div>
-
-                    <div class="connector-col">${rightConnectors}</div>
-
-                    <div class="center-matches">
-                        ${(b.main_matches || []).map(renderCenterMatchBox).join('')}
-                    </div>
-
-                    <div class="connector-col">${leftConnectors}</div>
-
+                    <div></div>
                     <div>
-                        ${renderSideTree(b.left_rounds, 'left')}
-                        <div class="qual-pill q02">02 : ${b.qualifier_02 || 'بانتظار المتأهل'}</div>
+                        <div class="stage-col-head">المواجهات الأساسية</div>
+                        <div class="bracket-rows-wrapper">${tierRowsHtml}</div>
                     </div>
+                    <div></div>
+                    <div>
+                        <div class="stage-col-head">مسار الخاسرين (يسار)</div>
+                        ${renderSideColumnStack(b.left_rounds, 'left', totalRows)}
+                    </div>
+                </div>
+
+                <div class="finals-row">
+                    <div class="final-box-01">01 : ${b.qualifier_01 || 'بانتظار المتأهل'}</div>
+                    <div style="text-align:center;font-size:0.78rem;color:#64748b;font-weight:bold;">تأهل مباشر إلى الدور الثاني</div>
+                    <div class="final-box-02">02 : ${b.qualifier_02 || 'بانتظار المتأهل'}</div>
                 </div>
             </div>`;
         }).join('');
@@ -812,11 +885,11 @@
                         ${(r.matches || []).map(m => `
                             <div class="ko-match-box">
                                 <div class="ko-team-row">
-                                    <span>${m.winner_name && m.winner_name === m.team1_name ? '<span class="mark-ok">✓</span> ' : ''}${m.team1_name || 'بانتظار...'}</span>
+                                    <span>${m.winner_name && m.winner_name === m.team1_name ? '<span class="ok-icon">✓</span> ' : ''}${m.team1_name || 'بانتظار...'}</span>
                                     <strong>${m.score1}</strong>
                                 </div>
                                 <div class="ko-team-row">
-                                    <span>${m.winner_name && m.winner_name === m.team2_name ? '<span class="mark-ok">✓</span> ' : ''}${m.team2_name || 'بانتظار...'}</span>
+                                    <span>${m.winner_name && m.winner_name === m.team2_name ? '<span class="ok-icon">✓</span> ' : ''}${m.team2_name || 'بانتظار...'}</span>
                                     <strong>${m.score2}</strong>
                                 </div>
                                 <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#94a3b8;margin-top:4px;">

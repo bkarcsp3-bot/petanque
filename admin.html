@@ -54,6 +54,7 @@
             cursor: pointer;
             width: auto;
         }
+        .btn-link.green { background: #15803d; }
         .btn-link.secondary { background: #334155; }
         .btn-export { background: #0f766e; }
         .btn-import { background: #7c3aed; }
@@ -394,6 +395,7 @@
     <div class="clock-box" id="liveClock">--:--:--</div>
     <div class="header-actions">
         <a class="btn-link" href="/teams">قائمة الثلاثيات ({{ teams|length }})</a>
+        <a class="btn-link green" href="/results" target="_blank">شاشة الثلاثيات ↗</a>
         <a class="btn-link secondary" href="/referee" target="_blank">واجهة الحكم ↗</a>
         <button class="btn-tool btn-export" onclick="exportBackup()">تصدير نسخة</button>
         <button class="btn-tool btn-import" onclick="document.getElementById('importFile').click()">استرجاع نسخة</button>
@@ -424,7 +426,7 @@
                 <button class="btn-primary" onclick="setupBrackets()">إنشاء الجداول</button>
             </div>
             <div style="color:#94a3b8;font-size:0.76rem;margin-top:6px;">
-                الوسط للمواجهات، اليمين لمسار الفائزين نحو (01)، واليسار لمسار الخاسرين نحو (02).
+                الوسط للمواجهات، اليمين للفائزين نحو (01)، واليسار للخاسرين نحو (02).
             </div>
         </div>
 
@@ -448,12 +450,19 @@
         <div class="panel-title">إعداد الدور الثاني (الإقصائيات) من الفائزين في المجموعات</div>
         <div class="row-flex">
             <label style="font-size:0.82rem;">عدد المتأهلين في الإقصائيات:</label>
-            <select id="koTeamCountSelect" onchange="renderKoSlots(true)">
-                <option value="4">4 ثلاثيات (نصف النهائي ← النهائي)</option>
-                <option value="8">8 ثلاثيات (ربع النهائي ← نصف النهائي ← النهائي)</option>
-                <option value="16">16 ثلاثية (ثمن النهائي ← ربع النهائي ← نصف النهائي ← النهائي)</option>
-                <option value="2">2 ثلاثية (النهائي مباشرة)</option>
+            <select id="koTeamCountSelect" onchange="syncKoCustomInput(true)">
+                <option value="2">2 ثلاثية</option>
+                <option value="4" selected>4 ثلاثيات</option>
+                <option value="8">8 ثلاثيات</option>
+                <option value="16">16 ثلاثية</option>
+                <option value="32">32 ثلاثية</option>
+                <option value="64">64 ثلاثية</option>
+                <option value="96">96 ثلاثية</option>
+                <option value="128">128 ثلاثية</option>
+                <option value="256">256 ثلاثية</option>
+                <option value="custom">عدد مخصص (فوق 64)...</option>
             </select>
+            <input type="number" id="koCustomCountInput" min="2" max="256" value="80" placeholder="أدخل العدد" style="width:120px;display:none;" oninput="renderKoSlots(true)">
             <button class="btn-primary" onclick="buildKnockout()">فتح / توليد جدول الإقصائيات</button>
         </div>
         <div id="koSlotsContainer" class="slots-grid"></div>
@@ -504,6 +513,22 @@
             renderKoSlots(true);
             renderKnockoutBoard();
         }
+    }
+
+    function getSelectedKoTeamCount() {
+        const selVal = document.getElementById('koTeamCountSelect').value;
+        if (selVal === 'custom') {
+            const customVal = Number(document.getElementById('koCustomCountInput').value || 64);
+            return Math.max(2, Math.min(256, customVal));
+        }
+        return Math.max(2, Math.min(256, Number(selVal || 4)));
+    }
+
+    function syncKoCustomInput(forceRebuild = false) {
+        const selVal = document.getElementById('koTeamCountSelect').value;
+        const customInput = document.getElementById('koCustomCountInput');
+        customInput.style.display = selVal === 'custom' ? 'inline-block' : 'none';
+        renderKoSlots(forceRebuild);
     }
 
     function getQualifiedFromGroups() {
@@ -593,7 +618,7 @@
     }
 
     function renderKoSlots(forceRebuild = false) {
-        const count = Number(document.getElementById('koTeamCountSelect').value || 4);
+        const count = getSelectedKoTeamCount();
         const container = document.getElementById('koSlotsContainer');
         const existing = [...container.querySelectorAll('.ko-slot-select')];
         if (!forceRebuild && existing.length === count) return;
@@ -656,7 +681,7 @@
     }
 
     async function buildKnockout() {
-        const team_count = Number(document.getElementById('koTeamCountSelect').value || 4);
+        const team_count = getSelectedKoTeamCount();
         const selects = [...document.querySelectorAll('.ko-slot-select')];
         const slots = selects.map(s => s.value.trim());
         await fetch('/api/knockout/setup', {

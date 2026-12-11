@@ -249,15 +249,25 @@ def sync_matches_from_brackets(data):
 
 
 def assign_team_to_target_match(tm, target_slot, team_name):
-    if not team_name:
+    team_name = (team_name or "").strip()
+    if not team_name or tm.get("status") == "منتهية":
         return
-    if tm.get("status") == "منتهية":
+
+    t1 = (tm.get("team1_name") or "").strip()
+    t2 = (tm.get("team2_name") or "").strip()
+    if team_name in (t1, t2):
         return
 
     if target_slot == 1:
-        tm["team1_name"] = team_name
+        if not t1:
+            tm["team1_name"] = team_name
+        elif not t2:
+            tm["team2_name"] = team_name
     elif target_slot == 2:
-        tm["team2_name"] = team_name
+        if not t2:
+            tm["team2_name"] = team_name
+        elif not t1:
+            tm["team1_name"] = team_name
 
     if (tm.get("team1_name") or "").strip() and (tm.get("team2_name") or "").strip():
         tm["status"] = "جارية"
@@ -266,6 +276,7 @@ def assign_team_to_target_match(tm, target_slot, team_name):
 
 
 def place_into_round_list(rounds_list, round_idx, match_idx, team_name):
+    team_name = (team_name or "").strip()
     if not team_name or round_idx < 0 or round_idx >= len(rounds_list):
         return
     target_match_idx = match_idx // 2
@@ -275,10 +286,24 @@ def place_into_round_list(rounds_list, round_idx, match_idx, team_name):
         assign_team_to_target_match(matches_in_round[target_match_idx], target_slot, team_name)
 
 
-def place_loser_into_left_bracket(bracket, loser_name):
+def place_loser_into_left_bracket(bracket, loser_name, source_match_idx=0):
+    loser_name = (loser_name or "").strip()
     if not loser_name:
         return
     left_rounds = bracket.get("left_rounds", [])
+    if not left_rounds:
+        return
+
+    first_left_matches = left_rounds[0].get("matches", [])
+    preferred_match_idx = min(max(0, source_match_idx // 2), max(0, len(first_left_matches) - 1))
+    preferred_slot = 1 if (source_match_idx % 2 == 0) else 2
+
+    if first_left_matches:
+        assign_team_to_target_match(first_left_matches[preferred_match_idx], preferred_slot, loser_name)
+        lm = first_left_matches[preferred_match_idx]
+        if loser_name in ((lm.get("team1_name") or "").strip(), (lm.get("team2_name") or "").strip()):
+            return
+
     for r in left_rounds:
         for lm in r.get("matches", []):
             if lm.get("status") == "منتهية":
@@ -303,7 +328,7 @@ def route_match_outcomes(bracket, m, winner_name, loser_name):
         else:
             bracket["qualifier_01"] = winner_name
 
-        place_loser_into_left_bracket(bracket, loser_name)
+        place_loser_into_left_bracket(bracket, loser_name, m_idx)
 
     elif side == "right_winners":
         r_rounds = bracket.get("right_rounds", [])
@@ -311,7 +336,7 @@ def route_match_outcomes(bracket, m, winner_name, loser_name):
             place_into_round_list(r_rounds, r_idx + 1, m_idx, winner_name)
         else:
             bracket["qualifier_01"] = winner_name
-        place_loser_into_left_bracket(bracket, loser_name)
+        place_loser_into_left_bracket(bracket, loser_name, m_idx)
 
     elif side == "left_losers":
         l_rounds = bracket.get("left_rounds", [])
@@ -492,7 +517,7 @@ def reserve_bracket_teams(bracket_id):
 @app.route('/api/knockout/setup', methods=['POST'])
 def setup_knockout():
     payload = request.get_json(silent=True) or {}
-    team_count = max(2, min(32, int(payload.get("team_count", 4))))
+    team_count = max(2, min(256, int(payload.get("team_count", 4))))
     slots = payload.get("slots") or []
 
     data = load_data()

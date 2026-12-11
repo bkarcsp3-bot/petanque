@@ -164,7 +164,7 @@
             border-radius: 12px;
             padding: 16px 18px;
             margin-bottom: 14px;
-            min-width: 980px;
+            min-width: 1020px;
             border: 2px solid #cbd5e1;
         }
         .tree-sheet-header {
@@ -173,10 +173,10 @@
             align-items: center;
             border-bottom: 2px solid #e2e8f0;
             padding-bottom: 8px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
         .tree-sheet-title {
-            font-size: 1.35rem;
+            font-size: 1.4rem;
             font-weight: 800;
             color: #0f172a;
         }
@@ -190,193 +190,162 @@
             border: 1px solid #cbd5e1;
         }
 
-        .bracket-rows-wrapper {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
+        .tree-stage-canvas {
+            position: relative;
+            width: 100%;
+            min-height: 520px;
+        }
+        .tree-svg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .tree-nodes-layer {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
         }
 
-        .match-tier-row {
-            display: grid;
-            grid-template-columns: 1fr 42px 1.25fr 42px 1fr;
-            align-items: center;
-            min-height: 92px;
-        }
-
-        .center-box {
+        .node-match-card {
+            position: absolute;
             background: #ffffff;
             border: 2px solid #cbd5e1;
             border-radius: 10px;
-            padding: 6px 8px;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+            padding: 4px 7px;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
-        .center-code-wrap {
-            text-align: center;
-            margin: 3px 0;
-        }
-        .center-code {
-            display: inline-block;
-            font-size: 0.74rem;
-            font-weight: 800;
-            color: #1e293b;
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
-            border-radius: 999px;
-            padding: 1px 10px;
-        }
-
-        .team-box {
-            background: #ffffff;
-            border: 2px solid #94a3b8;
-            border-radius: 7px;
-            padding: 4px 8px;
-            font-size: 0.78rem;
+        .node-team-line {
+            background: #f8fafc;
+            border: 1.5px solid #94a3b8;
+            border-radius: 6px;
+            padding: 2px 7px;
+            font-size: 0.76rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 6px;
-            min-height: 28px;
+            gap: 4px;
+            height: 24px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
         }
-        .team-box.win-box {
+        .node-team-line.win {
             border-color: #16a34a;
             background: #f0fdf4;
             color: #14532d;
             font-weight: 700;
         }
-        .team-box.lose-box {
+        .node-team-line.lose {
             border-color: #dc2626;
             background: #fef2f2;
             color: #7f1d1d;
         }
-        .team-box.yellow-box {
+        .node-team-line.empty {
+            border-style: dashed;
+            border-color: #cbd5e1;
+            color: #94a3b8;
+        }
+        .node-center-tag {
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #1e293b;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            padding: 0 8px;
+            align-self: center;
+            line-height: 16px;
+        }
+
+        .node-box {
+            position: absolute;
+            background: #ffffff;
+            border: 2px solid #94a3b8;
+            border-radius: 7px;
+            padding: 2px 7px;
+            font-size: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 4px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+        }
+        .node-box.yellow {
             border-color: #eab308;
             background: #fefce8;
             color: #713f12;
             font-weight: 700;
         }
-        .team-box.purple-box {
+        .node-box.purple {
             border-color: #9333ea;
             background: #faf5ff;
             color: #581c87;
             font-weight: 700;
         }
-        .team-box.empty-box {
+        .node-box.win {
+            border-color: #16a34a;
+            background: #f0fdf4;
+            color: #14532d;
+            font-weight: 700;
+        }
+        .node-box.empty {
             border-style: dashed;
             border-color: #cbd5e1;
             color: #94a3b8;
+            background: #ffffff;
         }
 
-        .score-badge {
-            background: #0f172a;
-            color: #38bdf8;
-            padding: 1px 6px;
-            border-radius: 5px;
-            font-size: 0.72rem;
-            font-weight: bold;
-        }
-        .ok-icon { color: #16a34a; font-weight: 900; }
-        .no-icon { color: #dc2626; font-weight: 900; }
-
-        .arrow-cell {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            height: 100%;
-            min-height: 86px;
-            padding: 6px 0;
-        }
-        .line-link {
-            height: 24px;
-            display: flex;
-            align-items: center;
-            position: relative;
-        }
-        .line-link.right-dir {
-            justify-content: flex-start;
-        }
-        .line-link.right-dir::before {
-            content: "";
-            flex: 1;
-            height: 2px;
-            background: #16a34a;
-        }
-        .line-link.right-dir::after {
-            content: "◀";
-            color: #16a34a;
-            font-size: 0.75rem;
-            margin-right: -2px;
-        }
-
-        .line-link.left-dir {
-            justify-content: flex-end;
-        }
-        .line-link.left-dir::before {
-            content: "";
-            flex: 1;
-            height: 2px;
-            background: #dc2626;
-        }
-        .line-link.left-dir::after {
-            content: "▶";
-            color: #dc2626;
-            font-size: 0.75rem;
-            margin-left: -2px;
-        }
-
-        .side-stage-stack {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .stage-col {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-        .stage-col-head {
-            text-align: center;
-            font-size: 0.74rem;
-            font-weight: 800;
-            color: #475569;
-            margin-bottom: 2px;
-        }
-        .stage-slot-holder {
-            min-height: 92px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .finals-row {
-            display: grid;
-            grid-template-columns: 1fr 1.25fr 1fr;
-            gap: 16px;
-            margin-top: 16px;
-            padding-top: 12px;
-            border-top: 2px dashed #cbd5e1;
-            align-items: center;
-        }
-        .final-box-01 {
+        .node-final-01 {
+            position: absolute;
             border: 2.5px solid #15803d;
             background: #f0fdf4;
             color: #14532d;
             border-radius: 10px;
-            padding: 10px 12px;
+            padding: 6px 10px;
             text-align: center;
             font-weight: 800;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        .final-box-02 {
+        .node-final-02 {
+            position: absolute;
             border: 2.5px solid #b91c1c;
             background: #fef2f2;
             color: #7f1d1d;
             border-radius: 10px;
-            padding: 10px 12px;
+            padding: 6px 10px;
             text-align: center;
             font-weight: 800;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
+
+        .mini-sc {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 0 5px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .mark-win { color: #16a34a; font-weight: 900; }
+        .mark-lose { color: #dc2626; font-weight: 900; }
 
         .ko-rounds-grid {
             display: grid;
@@ -478,7 +447,7 @@
                 <button class="btn-primary" onclick="setupBrackets()">إنشاء الجداول</button>
             </div>
             <div style="color:#94a3b8;font-size:0.76rem;margin-top:6px;">
-                اليمين متجه نحو (01) واليسار متجه نحو (02) بأسهم واضحة لكل خانة.
+                شجرة مزدوجة بخطوط متعامدة وأسهم نحو (01) يميناً و(02) يساراً.
             </div>
         </div>
 
@@ -722,65 +691,206 @@
         await loadState(true);
     }
 
-    function renderTeamBox(name, score, isWin, isLose, tintClass = '') {
-        const hasTeam = Boolean(name && name.trim());
-        let cls = tintClass || '';
-        if (!hasTeam) cls = 'empty-box';
-        else if (isWin) cls = 'win-box';
-        else if (isLose) cls = 'lose-box';
-
-        const icon = isWin ? '<span class="ok-icon">✓</span>' : (isLose ? '<span class="no-icon">✕</span>' : '');
-        const label = hasTeam ? name : 'بانتظار...';
-        return `
-        <div class="team-box ${cls}">
-            <span>${icon} ${label}</span>
-            <span class="score-badge">${score ?? 0}</span>
-        </div>`;
+    function orthoPath(x1, y1, x2, y2, midXRatio = 0.5) {
+        const midX = x1 + (x2 - x1) * midXRatio;
+        return `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`;
     }
 
-    function renderCenterMatchBox(m) {
-        const w = m.winner_name || '';
-        const l = m.loser_name || '';
-        return `
-        <div class="center-box">
-            ${renderTeamBox(m.team1_name, m.score1, w && w === m.team1_name, l && l === m.team1_name)}
-            <div class="center-code-wrap"><span class="center-code">${m.code_label || ''} · ${m.pitch_number}</span></div>
-            ${renderTeamBox(m.team2_name, m.score2, w && w === m.team2_name, l && l === m.team2_name)}
-        </div>`;
-    }
+    function renderSingleBracketTree(b, indexInList) {
+        const mainMatches = b.main_matches || [];
+        const nMain = Math.max(1, mainMatches.length);
+        const rowStep = 76;
+        const topPad = 14;
+        const canvasHeight = Math.max(460, topPad * 2 + nMain * rowStep + 64);
+        const W = 980;
 
-    function getRoundSlotForMainRow(roundObj, mainRowIdx, totalMainRows) {
-        const matches = roundObj.matches || [];
-        if (!matches.length) return null;
-        const matchIdx = Math.floor((mainRowIdx / Math.max(1, totalMainRows)) * matches.length);
-        const m = matches[Math.min(matchIdx, matches.length - 1)];
-        const isFirstHalfInPair = ((mainRowIdx % 2) === 0);
-        const name = isFirstHalfInPair ? (m.team1_name || m.winner_name || '') : (m.team2_name || m.winner_name || '');
-        const score = isFirstHalfInPair ? (m.score1 ?? 0) : (m.score2 ?? 0);
-        const isWin = Boolean(m.winner_name && m.winner_name === name);
-        return { name, score, isWin };
-    }
+        const centerW = 220;
+        const centerX = (W - centerW) / 2;
 
-    function renderSideColumnStack(rounds, direction, totalMainRows) {
-        if (!rounds || !rounds.length) return '<div></div>';
-        const orderedRounds = direction === 'right' ? [...rounds].reverse() : rounds;
+        const rightRounds = [...(b.right_rounds || [])].reverse();
+        const leftRounds = [...(b.left_rounds || [])];
+
+        const r1X = centerX - 185;
+        const r2X = centerX - 345;
+        const l1X = centerX + centerW + 35;
+        const l2X = centerX + centerW + 195;
+
+        const boxW = 145;
+        const boxH = 26;
+
+        let svgLines = [];
+        let nodesHtml = [];
+
+        const r1Centers = [];
+        const l1Centers = [];
+
+        mainMatches.forEach((m, idx) => {
+            const cardH = 66;
+            const cardY = topPad + idx * rowStep;
+            const t1Y = cardY + 15;
+            const t2Y = cardY + 46;
+            const w = m.winner_name || '';
+            const l = m.loser_name || '';
+
+            const t1Win = Boolean(w && w === m.team1_name);
+            const t1Lose = Boolean(l && l === m.team1_name);
+            const t2Win = Boolean(w && w === m.team2_name);
+            const t2Lose = Boolean(l && l === m.team2_name);
+
+            nodesHtml.push(`
+                <div class="node-match-card" style="left:${centerX}px;top:${cardY}px;width:${centerW}px;height:${cardH}px;">
+                    <div class="node-team-line ${!m.team1_name ? 'empty' : (t1Win ? 'win' : (t1Lose ? 'lose' : ''))}">
+                        <span>${t1Win ? '<span class="mark-win">✓</span> ' : (t1Lose ? '<span class="mark-lose">✕</span> ' : '')}${m.team1_name || 'بانتظار...'}</span>
+                        <span class="mini-sc">${m.score1 ?? 0}</span>
+                    </div>
+                    <div class="node-center-tag">${m.code_label || ''} · ${m.pitch_number}</div>
+                    <div class="node-team-line ${!m.team2_name ? 'empty' : (t2Win ? 'win' : (t2Lose ? 'lose' : ''))}">
+                        <span>${t2Win ? '<span class="mark-win">✓</span> ' : (t2Lose ? '<span class="mark-lose">✕</span> ' : '')}${m.team2_name || 'بانتظار...'}</span>
+                        <span class="mini-sc">${m.score2 ?? 0}</span>
+                    </div>
+                </div>
+            `);
+
+            const r1BoxY = cardY + 20;
+            const r1MatchObj = (b.right_rounds && b.right_rounds[0] && b.right_rounds[0].matches)
+                ? b.right_rounds[0].matches[Math.floor(idx / 2)]
+                : null;
+            const r1SlotName = r1MatchObj
+                ? ((idx % 2 === 0) ? r1MatchObj.team1_name : r1MatchObj.team2_name)
+                : '';
+            const r1SlotScore = r1MatchObj
+                ? ((idx % 2 === 0) ? r1MatchObj.score1 : r1MatchObj.score2)
+                : 0;
+
+            nodesHtml.push(`
+                <div class="node-box ${r1SlotName ? 'yellow' : 'empty'}" style="left:${r1X}px;top:${r1BoxY}px;width:${boxW}px;height:${boxH}px;">
+                    <span>${r1SlotName || 'بانتظار...'}</span>
+                    <span class="mini-sc">${r1SlotScore ?? 0}</span>
+                </div>
+            `);
+            r1Centers.push({ y: r1BoxY + boxH / 2, matchObj: r1MatchObj, slotIdx: idx % 2 });
+
+            svgLines.push(`<path d="${orthoPath(centerX, t1Y, r1X + boxW, r1BoxY + boxH / 2, 0.5)}" fill="none" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arrowGreen)"/>`);
+
+            const l1BoxY = cardY + 20;
+            const l1MatchObj = (b.left_rounds && b.left_rounds[0] && b.left_rounds[0].matches)
+                ? b.left_rounds[0].matches[Math.floor(idx / 2)]
+                : null;
+            const l1SlotName = l1MatchObj
+                ? ((idx % 2 === 0) ? l1MatchObj.team1_name : l1MatchObj.team2_name)
+                : '';
+            const l1SlotScore = l1MatchObj
+                ? ((idx % 2 === 0) ? l1MatchObj.score1 : l1MatchObj.score2)
+                : 0;
+
+            nodesHtml.push(`
+                <div class="node-box ${l1SlotName ? 'yellow' : 'empty'}" style="left:${l1X}px;top:${l1BoxY}px;width:${boxW}px;height:${boxH}px;">
+                    <span>${l1SlotName || 'بانتظار...'}</span>
+                    <span class="mini-sc">${l1SlotScore ?? 0}</span>
+                </div>
+            `);
+            l1Centers.push({ y: l1BoxY + boxH / 2, matchObj: l1MatchObj, slotIdx: idx % 2 });
+
+            svgLines.push(`<path d="${orthoPath(centerX + centerW, t2Y, l1X, l1BoxY + boxH / 2, 0.5)}" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrowRed)"/>`);
+        });
+
+        const r2Matches = (b.right_rounds && b.right_rounds[1] && b.right_rounds[1].matches) ? b.right_rounds[1].matches : [];
+        const r2Centers = [];
+        for (let i = 0; i < Math.floor(r1Centers.length / 2); i++) {
+            const pA = r1Centers[i * 2];
+            const pB = r1Centers[i * 2 + 1];
+            const midY = (pA.y + pB.y) / 2;
+            const boxY = midY - boxH / 2;
+            const m2 = r2Matches[i] || null;
+            const name2 = m2 ? (m2.winner_name || m2.team1_name || '') : '';
+            const sc2 = m2 ? Math.max(m2.score1 || 0, m2.score2 || 0) : 0;
+
+            nodesHtml.push(`
+                <div class="node-box ${name2 ? 'purple' : 'empty'}" style="left:${r2X}px;top:${boxY}px;width:${boxW}px;height:${boxH}px;">
+                    <span>${name2 || 'بانتظار...'}</span>
+                    <span class="mini-sc">${sc2}</span>
+                </div>
+            `);
+            r2Centers.push(midY);
+
+            svgLines.push(`<path d="${orthoPath(r1X, pA.y, r2X + boxW, midY, 0.5)}" fill="none" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arrowGreen)"/>`);
+            svgLines.push(`<path d="${orthoPath(r1X, pB.y, r2X + boxW, midY, 0.5)}" fill="none" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arrowGreen)"/>`);
+        }
+
+        const l2Matches = (b.left_rounds && b.left_rounds[1] && b.left_rounds[1].matches) ? b.left_rounds[1].matches : [];
+        const l2Centers = [];
+        for (let i = 0; i < Math.floor(l1Centers.length / 2); i++) {
+            const pA = l1Centers[i * 2];
+            const pB = l1Centers[i * 2 + 1];
+            const midY = (pA.y + pB.y) / 2;
+            const boxY = midY - boxH / 2;
+            const m2 = l2Matches[i] || null;
+            const name2 = m2 ? (m2.winner_name || m2.team1_name || '') : '';
+            const sc2 = m2 ? Math.max(m2.score1 || 0, m2.score2 || 0) : 0;
+
+            nodesHtml.push(`
+                <div class="node-box ${name2 ? 'purple' : 'empty'}" style="left:${l2X}px;top:${boxY}px;width:${boxW}px;height:${boxH}px;">
+                    <span>${name2 || 'بانتظار...'}</span>
+                    <span class="mini-sc">${sc2}</span>
+                </div>
+            `);
+            l2Centers.push(midY);
+
+            svgLines.push(`<path d="${orthoPath(l1X + boxW, pA.y, l2X, midY, 0.5)}" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrowRed)"/>`);
+            svgLines.push(`<path d="${orthoPath(l1X + boxW, pB.y, l2X, midY, 0.5)}" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrowRed)"/>`);
+        }
+
+        const finalBoxW = 148;
+        const finalBoxH = 44;
+        const q01Y = canvasHeight / 2 - finalBoxH / 2;
+        const q02Y = canvasHeight / 2 - finalBoxH / 2;
+
+        nodesHtml.push(`
+            <div class="node-final-01" style="left:16px;top:${q01Y}px;width:${finalBoxW}px;height:${finalBoxH}px;">
+                01 : ${b.qualifier_01 || 'بانتظار المتأهل'}
+            </div>
+        `);
+        nodesHtml.push(`
+            <div class="node-final-02" style="left:${W - finalBoxW - 16}px;top:${q02Y}px;width:${finalBoxW}px;height:${finalBoxH}px;">
+                02 : ${b.qualifier_02 || 'بانتظار المتأهل'}
+            </div>
+        `);
+
+        const rSources = r2Centers.length ? r2Centers : r1Centers.map(c => c.y);
+        const rSrcX = r2Centers.length ? r2X : r1X;
+        rSources.forEach(sy => {
+            svgLines.push(`<path d="${orthoPath(rSrcX, sy, 16 + finalBoxW, q01Y + finalBoxH / 2, 0.5)}" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#arrowGreen)"/>`);
+        });
+
+        const lSources = l2Centers.length ? l2Centers : l1Centers.map(c => c.y);
+        const lSrcX = l2Centers.length ? (l2X + boxW) : (l1X + boxW);
+        lSources.forEach(sy => {
+            svgLines.push(`<path d="${orthoPath(lSrcX, sy, W - finalBoxW - 16, q02Y + finalBoxH / 2, 0.5)}" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arrowRed)"/>`);
+        });
+
         return `
-        <div class="side-stage-stack">
-            ${orderedRounds.map((r, rPos) => {
-                const tintClass = (rPos % 2 === 0) ? 'yellow-box' : 'purple-box';
-                const rowsHtml = Array.from({ length: totalMainRows }, (_, idx) => {
-                    const slotData = getRoundSlotForMainRow(r, idx, totalMainRows);
-                    const boxHtml = slotData
-                        ? renderTeamBox(slotData.name, slotData.score, slotData.isWin, false, tintClass)
-                        : renderTeamBox('', 0, false, false, '');
-                    return `<div class="stage-slot-holder">${boxHtml}</div>`;
-                }).join('');
-                return `
-                <div class="stage-col">
-                    <div class="stage-col-head">${r.round_name}</div>
-                    ${rowsHtml}
-                </div>`;
-            }).join('')}
+        <div class="tree-sheet">
+            <div class="tree-sheet-header">
+                <div class="tree-sheet-title">${b.name}</div>
+                <span class="tree-badge">${b.team_count} ثلاثيات · شجرة مزدوجة</span>
+            </div>
+
+            <div class="tree-stage-canvas" style="height:${canvasHeight}px;">
+                <svg class="tree-svg-layer" viewBox="0 0 ${W} ${canvasHeight}" preserveAspectRatio="none">
+                    <defs>
+                        <marker id="arrowGreen" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                            <path d="M 0 0 L 7 3.5 L 0 7 z" fill="#16a34a"/>
+                        </marker>
+                        <marker id="arrowRed" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                            <path d="M 0 0 L 7 3.5 L 0 7 z" fill="#dc2626"/>
+                        </marker>
+                    </defs>
+                    ${svgLines.join('')}
+                </svg>
+                <div class="tree-nodes-layer">
+                    ${nodesHtml.join('')}
+                </div>
+            </div>
         </div>`;
     }
 
@@ -790,78 +900,7 @@
             container.innerHTML = "<p style='color:#94a3b8;text-align:center;'>لم يتم إنشاء جداول بعد. حدد عدد الجداول والثلاثيات بالأعلى ثم اضغط إنشاء الجداول.</p>";
             return;
         }
-
-        container.innerHTML = currentBrackets.map(b => {
-            const mainMatches = b.main_matches || [];
-            const totalRows = Math.max(1, mainMatches.length);
-
-            const tierRowsHtml = mainMatches.map((m, idx) => `
-                <div class="match-tier-row">
-                    <div class="stage-slot-holder">
-                        ${renderTeamBox(
-                            (b.right_rounds?.[0]?.matches?.[Math.floor(idx / 2)]?.[idx % 2 === 0 ? 'team1_name' : 'team2_name']) || '',
-                            (b.right_rounds?.[0]?.matches?.[Math.floor(idx / 2)]?.[idx % 2 === 0 ? 'score1' : 'score2']) ?? 0,
-                            false,
-                            false,
-                            'yellow-box'
-                        )}
-                    </div>
-
-                    <div class="arrow-cell">
-                        <div class="line-link right-dir"></div>
-                        <div class="line-link right-dir"></div>
-                    </div>
-
-                    <div>${renderCenterMatchBox(m)}</div>
-
-                    <div class="arrow-cell">
-                        <div class="line-link left-dir"></div>
-                        <div class="line-link left-dir"></div>
-                    </div>
-
-                    <div class="stage-slot-holder">
-                        ${renderTeamBox(
-                            (b.left_rounds?.[0]?.matches?.[Math.floor(idx / 2)]?.[idx % 2 === 0 ? 'team1_name' : 'team2_name']) || '',
-                            (b.left_rounds?.[0]?.matches?.[Math.floor(idx / 2)]?.[idx % 2 === 0 ? 'score1' : 'score2']) ?? 0,
-                            false,
-                            false,
-                            'yellow-box'
-                        )}
-                    </div>
-                </div>
-            `).join('');
-
-            return `
-            <div class="tree-sheet">
-                <div class="tree-sheet-header">
-                    <div class="tree-sheet-title">${b.name}</div>
-                    <span class="tree-badge">${b.team_count} ثلاثيات · شجرة مزدوجة</span>
-                </div>
-
-                <div style="display:grid;grid-template-columns:1fr 42px 1.25fr 42px 1fr;gap:0;align-items:start;">
-                    <div>
-                        <div class="stage-col-head">مسار الفائزين (يمين)</div>
-                        ${renderSideColumnStack(b.right_rounds, 'right', totalRows)}
-                    </div>
-                    <div></div>
-                    <div>
-                        <div class="stage-col-head">المواجهات الأساسية</div>
-                        <div class="bracket-rows-wrapper">${tierRowsHtml}</div>
-                    </div>
-                    <div></div>
-                    <div>
-                        <div class="stage-col-head">مسار الخاسرين (يسار)</div>
-                        ${renderSideColumnStack(b.left_rounds, 'left', totalRows)}
-                    </div>
-                </div>
-
-                <div class="finals-row">
-                    <div class="final-box-01">01 : ${b.qualifier_01 || 'بانتظار المتأهل'}</div>
-                    <div style="text-align:center;font-size:0.78rem;color:#64748b;font-weight:bold;">تأهل مباشر إلى الدور الثاني</div>
-                    <div class="final-box-02">02 : ${b.qualifier_02 || 'بانتظار المتأهل'}</div>
-                </div>
-            </div>`;
-        }).join('');
+        container.innerHTML = currentBrackets.map((b, i) => renderSingleBracketTree(b, i)).join('');
     }
 
     function renderKnockoutBoard() {
@@ -885,11 +924,11 @@
                         ${(r.matches || []).map(m => `
                             <div class="ko-match-box">
                                 <div class="ko-team-row">
-                                    <span>${m.winner_name && m.winner_name === m.team1_name ? '<span class="ok-icon">✓</span> ' : ''}${m.team1_name || 'بانتظار...'}</span>
+                                    <span>${m.winner_name && m.winner_name === m.team1_name ? '<span class="mark-win">✓</span> ' : ''}${m.team1_name || 'بانتظار...'}</span>
                                     <strong>${m.score1}</strong>
                                 </div>
                                 <div class="ko-team-row">
-                                    <span>${m.winner_name && m.winner_name === m.team2_name ? '<span class="ok-icon">✓</span> ' : ''}${m.team2_name || 'بانتظار...'}</span>
+                                    <span>${m.winner_name && m.winner_name === m.team2_name ? '<span class="mark-win">✓</span> ' : ''}${m.team2_name || 'بانتظار...'}</span>
                                     <strong>${m.score2}</strong>
                                 </div>
                                 <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#94a3b8;margin-top:4px;">

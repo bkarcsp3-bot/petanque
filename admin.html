@@ -30,30 +30,59 @@
             margin-bottom: 10px;
         }
         .header h1 { margin: 0; font-size: 1.05rem; }
-        .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-        .btn-link {
+        .clock-box {
+            background: #020617;
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            direction: ltr;
+        }
+        .header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .btn-link, .btn-tool {
             background: #0284c7;
             color: #fff;
             text-decoration: none;
-            padding: 6px 12px;
+            padding: 6px 10px;
             border-radius: 7px;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: bold;
+            border: none;
+            cursor: pointer;
+            width: auto;
         }
         .btn-link.secondary { background: #334155; }
+        .btn-export { background: #0f766e; }
+        .btn-import { background: #7c3aed; }
+        .btn-reset { background: #b91c1c; }
 
-        .top-controls {
+        .setup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        @media (max-width: 950px) { .setup-grid { grid-template-columns: 1fr; } }
+
+        .panel {
             background: #1e293b;
             border: 1px solid #334155;
             border-radius: 10px;
-            padding: 8px 10px;
-            margin-bottom: 10px;
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
+            padding: 10px;
         }
-        @media (max-width: 900px) {
-            .top-controls { grid-template-columns: 1fr 1fr; }
+        .panel-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+        .row-flex {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
         }
         input, select, button {
             padding: 7px 9px;
@@ -61,17 +90,32 @@
             border: 1px solid #475569;
             background: #0f172a;
             color: #f8fafc;
-            font-size: 0.85rem;
-            width: 100%;
+            font-size: 0.84rem;
         }
-        button.btn-add {
+        .btn-primary {
             background: #16a34a;
             border: none;
             color: #fff;
             font-weight: bold;
             cursor: pointer;
         }
-        button.btn-add:hover { background: #15803d; }
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 6px;
+            margin-top: 8px;
+            max-height: 170px;
+            overflow-y: auto;
+        }
+        .slot-item {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 5px;
+            font-size: 0.78rem;
+        }
+        .slot-item label { display: block; color: #94a3b8; margin-bottom: 3px; }
+        .slot-item input { width: 100%; padding: 5px 7px; font-size: 0.8rem; }
 
         .board-wrap {
             flex: 1;
@@ -90,215 +134,149 @@
             gap: 8px;
             font-size: 0.82rem;
             color: #94a3b8;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
-        .round-filter-box {
+        .brackets-list {
             display: flex;
-            align-items: center;
-            gap: 8px;
+            flex-direction: column;
+            gap: 14px;
         }
-        .round-filter-box select {
-            width: auto;
-            min-width: 190px;
+        .bracket-card {
             background: #0f172a;
-            border-color: #38bdf8;
-            color: #fff;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px;
+        }
+        .bracket-title {
             font-weight: bold;
+            color: #38bdf8;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #1e293b;
         }
-
-        .rounds-grid {
-            flex: 1;
+        .rounds-columns {
             display: grid;
-            gap: 8px;
-            align-content: start;
+            gap: 10px;
+            align-items: start;
         }
-        .round-box {
-            background: #0f172a;
+        .round-col {
+            background: #1e293b;
             border: 1px solid #334155;
             border-radius: 8px;
             padding: 7px;
-            display: flex;
-            flex-direction: column;
         }
-        .round-header {
+        .round-col-header {
             background: #1d4ed8;
             color: #fff;
             font-weight: bold;
-            border-radius: 6px;
+            font-size: 0.82rem;
             padding: 4px 8px;
-            margin-bottom: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .matches-list {
-            display: grid;
-            gap: 6px;
-        }
-        .match-item {
-            background: #1e293b;
-            border: 1px solid #334155;
             border-radius: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-        }
-        .match-teams {
-            font-weight: bold;
-            line-height: 1.25;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .match-sub {
-            color: #94a3b8;
-            font-weight: normal;
-        }
-        .match-right {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-shrink: 0;
-        }
-        .score-pill {
-            background: #020617;
-            color: #38bdf8;
-            border: 1px solid #1e3a8a;
-            border-radius: 5px;
-            font-weight: bold;
+            margin-bottom: 6px;
             text-align: center;
         }
-        .status-tag {
+        .bracket-match {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 6px;
+            margin-bottom: 6px;
+            font-size: 0.78rem;
+        }
+        .b-team {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 5px;
             border-radius: 4px;
+            margin-bottom: 2px;
+            background: #1e293b;
+        }
+        .b-winner {
+            border-right: 3px solid #22c55e;
+            color: #bbf7d0;
             font-weight: bold;
         }
-        .st-live { background: #854d0e; color: #fef08a; }
-        .st-done { background: #166534; color: #bbf7d0; }
-        .btn-del {
-            background: #991b1b;
-            border: none;
-            color: #fff;
-            border-radius: 4px;
-            cursor: pointer;
-            width: auto;
+        .b-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            margin-top: 3px;
         }
 
-        /* وضع عرض دور واحد لملء الشاشة */
-        body.single-round .rounds-grid {
-            grid-template-columns: 1fr;
-            height: 100%;
+        .app-footer {
+            margin-top: 10px;
+            padding: 8px 12px;
+            text-align: center;
+            font-size: 0.82rem;
+            color: #94a3b8;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
         }
-        body.single-round .round-box {
-            height: 100%;
-            padding: 12px;
-        }
-        body.single-round .round-header {
-            font-size: 1.15rem;
-            padding: 8px 14px;
-            margin-bottom: 10px;
-        }
-        body.single-round .matches-list {
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 10px;
-        }
-        body.single-round .match-item {
-            padding: 16px 18px;
-            min-height: 76px;
-        }
-        body.single-round .match-teams { font-size: 1.2rem; }
-        body.single-round .match-sub { font-size: 0.95rem; }
-        body.single-round .score-pill { font-size: 1.5rem; padding: 6px 14px; }
-        body.single-round .status-tag { font-size: 0.85rem; padding: 3px 8px; }
-        body.single-round .btn-del { font-size: 0.85rem; padding: 5px 9px; }
-
-        /* أوضاع الكثافة التلقائية عند عرض كل الأدوار */
-        body.mode-few .rounds-grid { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
-        body.mode-few .round-header { font-size: 1rem; padding: 7px 12px; }
-        body.mode-few .matches-list { grid-template-columns: 1fr; }
-        body.mode-few .match-item { padding: 14px 16px; min-height: 68px; }
-        body.mode-few .match-teams { font-size: 1.15rem; }
-        body.mode-few .match-sub { font-size: 0.9rem; }
-        body.mode-few .score-pill { font-size: 1.4rem; padding: 6px 14px; }
-        body.mode-few .status-tag { font-size: 0.85rem; padding: 3px 7px; }
-        body.mode-few .btn-del { font-size: 0.8rem; padding: 5px 8px; }
-
-        body.mode-medium .rounds-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-        body.mode-medium .round-header { font-size: 0.88rem; }
-        body.mode-medium .matches-list { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-        body.mode-medium .match-item { padding: 7px 9px; }
-        body.mode-medium .match-teams { font-size: 0.9rem; }
-        body.mode-medium .match-sub { font-size: 0.75rem; }
-        body.mode-medium .score-pill { font-size: 1rem; padding: 3px 8px; }
-        body.mode-medium .status-tag { font-size: 0.7rem; padding: 2px 5px; }
-        body.mode-medium .btn-del { font-size: 0.7rem; padding: 3px 6px; }
-
-        body.mode-dense .rounds-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 5px; }
-        body.mode-dense .round-box { padding: 4px; }
-        body.mode-dense .round-header { font-size: 0.76rem; padding: 2px 6px; margin-bottom: 4px; }
-        body.mode-dense .matches-list { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 3px; }
-        body.mode-dense .match-item { padding: 3px 6px; gap: 3px; }
-        body.mode-dense .match-teams { font-size: 0.72rem; white-space: nowrap; }
-        body.mode-dense .match-sub { font-size: 0.65rem; }
-        body.mode-dense .score-pill { font-size: 0.78rem; padding: 1px 5px; }
-        body.mode-dense .status-tag { font-size: 0.62rem; padding: 1px 4px; }
-        body.mode-dense .btn-del { font-size: 0.62rem; padding: 1px 4px; }
     </style>
 </head>
-<body class="mode-few">
+<body>
 
 <div class="header">
     <div>
         <h1>لوحة الإدارة - دورة الكرة الحديدية بلدية الخيثر (12 ديسمبر 2026)</h1>
     </div>
+    <div class="clock-box" id="liveClock">--:--:--</div>
     <div class="header-actions">
-        <a class="btn-link" href="/teams">إدخال الثلاثيات ({{ teams|length }})</a>
+        <a class="btn-link" href="/teams">قائمة الثلاثيات ({{ teams|length }})</a>
         <a class="btn-link secondary" href="/referee" target="_blank">واجهة الحكم ↗</a>
+        <button class="btn-tool btn-export" onclick="exportBackup()">تصدير نسخة</button>
+        <button class="btn-tool btn-import" onclick="document.getElementById('importFile').click()">استرجاع نسخة</button>
+        <button class="btn-tool btn-reset" onclick="resetTournament()">تصفير الدورة</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
     </div>
 </div>
 
-<div class="top-controls">
-    <select id="roundName">
-        <option value="الدور الأول">الدور الأول</option>
-        <option value="الدور الثاني">الدور الثاني</option>
-        <option value="ثمن النهائي">ثمن النهائي</option>
-        <option value="ربع النهائي">ربع النهائي</option>
-        <option value="نصف النهائي">نصف النهائي</option>
-        <option value="النهائي">النهائي</option>
-    </select>
-    <input type="text" id="pitchNumber" placeholder="الملعب (مثال: ملعب 1)">
-    <select id="team1">
-        <option value="">-- الثلاثية الأولى --</option>
-        {% for t in teams %}
-        <option value="{{ t.name }}">{{ t.name }}</option>
-        {% endfor %}
-    </select>
-    <select id="team2">
-        <option value="">-- الثلاثية الثانية --</option>
-        {% for t in teams %}
-        <option value="{{ t.name }}">{{ t.name }}</option>
-        {% endfor %}
-    </select>
-    <button class="btn-add" onclick="createMatch()">+ إضافة مقابلة</button>
+<div class="setup-grid">
+    <div class="panel">
+        <div class="panel-title">1. إعداد الجداول وعدد الثلاثيات مسبقاً</div>
+        <div class="row-flex">
+            <label style="font-size:0.82rem;">عدد الجداول:</label>
+            <input type="number" id="numBracketsInput" min="1" max="16" value="1" style="width:75px;">
+            <label style="font-size:0.82rem;">ثلاثيات في كل جدول:</label>
+            <input type="number" id="teamsPerBracketInput" min="2" max="64" value="8" style="width:75px;">
+            <button class="btn-primary" onclick="setupBrackets()">إنشاء الجداول</button>
+        </div>
+        <div style="color:#94a3b8;font-size:0.76rem;margin-top:6px;">
+            مثال: 1 جدول × 8 ثلاثيات يفتح 8 خانات ويولّد ربع النهائي، نصف النهائي، والنهائي تلقائياً.
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">2. حجز الثلاثيات داخل الجدول المختار</div>
+        <div class="row-flex">
+            <select id="bracketSelect" onchange="renderSlotInputs()" style="min-width:140px;"></select>
+            <button class="btn-primary" onclick="reserveTeams()">حجز الثلاثيات وتوليد المقابلات</button>
+        </div>
+        <div id="slotInputsContainer" class="slots-grid"></div>
+    </div>
 </div>
 
 <div class="board-wrap">
     <div class="board-meta">
-        <div class="round-filter-box">
+        <div class="row-flex">
             <span>عرض الدور:</span>
-            <select id="displayRoundFilter" onchange="renderBoard()">
+            <select id="displayRoundFilter" onchange="renderBrackets()">
                 <option value="__ALL__">كل الأدوار</option>
-                <option value="الدور الأول">الدور الأول</option>
-                <option value="الدور الثاني">الدور الثاني</option>
-                <option value="ثمن النهائي">ثمن النهائي</option>
                 <option value="ربع النهائي">ربع النهائي</option>
                 <option value="نصف النهائي">نصف النهائي</option>
                 <option value="النهائي">النهائي</option>
             </select>
         </div>
-        <span>المعروض: <strong id="visibleMatchesCount">0</strong> / <strong id="totalMatchesCount">0</strong> | تحديث كل 3 ثوانٍ</span>
+        <span>تحديث مباشر كل 3 ثوانٍ · انتقال تلقائي للفائز عند إنهاء المقابلة</span>
     </div>
-    <div id="matchesContainer" class="rounds-grid">جاري التحميل...</div>
+    <div id="bracketsContainer" class="brackets-list">جاري التحميل...</div>
 </div>
+
+<footer class="app-footer">نظام من اعداد محمدي بكار - الخيثر -البيض</footer>
 
 <script>
     const requiredPin = "{{ pin }}";
@@ -311,108 +289,165 @@
         sessionStorage.setItem("admin_auth", entered);
     }
 
-    let latestMatches = [];
+    function updateClock() {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('ar-DZ', { year: 'numeric', month: '2-digit', day: '2-digit' });
+        const timeStr = now.toLocaleTimeString('ar-DZ', { hour12: false });
+        document.getElementById('liveClock').innerText = `${dateStr} | ${timeStr}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
 
-    function applyLayoutMode(selectedRound, count) {
-        document.body.classList.remove("single-round", "mode-few", "mode-medium", "mode-dense");
-        if (selectedRound !== "__ALL__") {
-            document.body.classList.add("single-round");
-            return;
+    let currentBrackets = [];
+
+    function renderBracketSelect() {
+        const sel = document.getElementById('bracketSelect');
+        const prev = sel.value;
+        sel.innerHTML = currentBrackets.map(b => `<option value="${b.id}">${b.name} (${b.team_count} ثلاثيات)</option>`).join('');
+        if (prev && currentBrackets.some(b => String(b.id) === String(prev))) {
+            sel.value = prev;
         }
-        if (count <= 3) {
-            document.body.classList.add("mode-few");
-        } else if (count <= 24) {
-            document.body.classList.add("mode-medium");
-        } else {
-            document.body.classList.add("mode-dense");
-        }
+        renderSlotInputs();
     }
 
-    async function createMatch() {
-        const round_name = document.getElementById('roundName').value;
-        const pitch_number = document.getElementById('pitchNumber').value.trim() || 'ملعب 1';
-        const team1 = document.getElementById('team1').value;
-        const team2 = document.getElementById('team2').value;
-        if (!team1 || !team2 || team1 === team2) {
-            alert("يرجى اختيار ثلاثيتين مختلفتين");
+    function renderSlotInputs() {
+        const selId = Number(document.getElementById('bracketSelect').value);
+        const bracket = currentBrackets.find(b => b.id === selId);
+        const container = document.getElementById('slotInputsContainer');
+        if (!bracket) {
+            container.innerHTML = '<div style="color:#94a3b8;font-size:0.8rem;">أنشئ جدولاً أولاً من اليمين.</div>';
             return;
         }
-        await fetch('/api/matches/create', {
+        const slots = bracket.slots || [];
+        container.innerHTML = slots.map((name, idx) => `
+            <div class="slot-item">
+                <label>خانة #${idx + 1}</label>
+                <input type="text" class="slot-name-input" value="${name.replace(/"/g, '&quot;')}" placeholder="اسم الثلاثية ${idx + 1}">
+            </div>
+        `).join('');
+    }
+
+    async function setupBrackets() {
+        const num_brackets = Number(document.getElementById('numBracketsInput').value || 1);
+        const teams_per_bracket = Number(document.getElementById('teamsPerBracketInput').value || 8);
+        await fetch('/api/brackets/setup', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({round_name, pitch_number, team1, team2})
+            body: JSON.stringify({ num_brackets, teams_per_bracket })
         });
-        document.getElementById('pitchNumber').value = '';
-        loadMatches();
+        await loadState();
     }
 
-    async function deleteMatch(id) {
-        if (!confirm("حذف هذه المقابلة؟")) return;
-        await fetch(`/api/matches/delete/${id}`, { method: 'DELETE' });
-        loadMatches();
+    async function reserveTeams() {
+        const bracketId = Number(document.getElementById('bracketSelect').value);
+        if (!bracketId) return;
+        const inputs = [...document.querySelectorAll('.slot-name-input')];
+        const slots = inputs.map(inp => inp.value.trim());
+        await fetch(`/api/brackets/${bracketId}/reserve`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ slots })
+        });
+        await loadState();
     }
 
-    function renderBoard() {
+    function renderBrackets() {
         const selectedRound = document.getElementById('displayRoundFilter').value;
-        const container = document.getElementById('matchesContainer');
-        document.getElementById('totalMatchesCount').innerText = latestMatches.length;
-
-        const filtered = selectedRound === "__ALL__"
-            ? latestMatches
-            : latestMatches.filter(m => (m.round_name || 'عام') === selectedRound);
-
-        document.getElementById('visibleMatchesCount').innerText = filtered.length;
-        applyLayoutMode(selectedRound, filtered.length);
-
-        if (!filtered.length) {
-            container.innerHTML = "<p style='color:#94a3b8;text-align:center;'>لا توجد مقابلات في هذا الاختيار حالياً.</p>";
+        const container = document.getElementById('bracketsContainer');
+        if (!currentBrackets.length) {
+            container.innerHTML = "<p style='color:#94a3b8;text-align:center;'>لم يتم إنشاء جداول بعد. حدد عدد الجداول والثلاثيات بالأعلى ثم اضغط إنشاء الجداول.</p>";
             return;
         }
 
-        const grouped = {};
-        filtered.forEach(m => {
-            const r = m.round_name || 'عام';
-            if (!grouped[r]) grouped[r] = [];
-            grouped[r].push(m);
-        });
+        container.innerHTML = currentBrackets.map(b => {
+            const roundsToShow = selectedRound === "__ALL__"
+                ? b.rounds
+                : b.rounds.filter(r => r.round_name === selectedRound);
 
-        let html = '';
-        for (const [round, list] of Object.entries(grouped)) {
-            html += `
-            <div class="round-box">
-                <div class="round-header">
-                    <span>${round}</span>
-                    <span>(${list.length})</span>
+            const colsCount = Math.max(1, roundsToShow.length);
+            return `
+            <div class="bracket-card">
+                <div class="bracket-title">${b.name} — (${b.team_count} ثلاثيات)</div>
+                <div class="rounds-columns" style="grid-template-columns: repeat(${colsCount}, minmax(230px, 1fr));">
+                    ${roundsToShow.map(r => `
+                        <div class="round-col">
+                            <div class="round-col-header">${r.round_name}</div>
+                            ${r.matches.map(m => {
+                                const w = m.winner_name || '';
+                                const t1 = m.team1_name || 'بانتظار المتأهل...';
+                                const t2 = m.team2_name || 'بانتظار المتأهل...';
+                                return `
+                                <div class="bracket-match">
+                                    <div class="b-team ${w && w === m.team1_name ? 'b-winner' : ''}">
+                                        <span>${t1}</span>
+                                        <strong>${m.score1}</strong>
+                                    </div>
+                                    <div class="b-team ${w && w === m.team2_name ? 'b-winner' : ''}">
+                                        <span>${t2}</span>
+                                        <strong>${m.score2}</strong>
+                                    </div>
+                                    <div class="b-meta">
+                                        <span>${m.pitch_number}</span>
+                                        <span>${m.status}</span>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    `).join('')}
                 </div>
-                <div class="matches-list">`;
-            list.forEach(m => {
-                const isDone = m.status === 'منتهية';
-                html += `
-                <div class="match-item">
-                    <div class="match-teams">
-                        ${m.team1_name} <span class="match-sub">ضد</span> ${m.team2_name}
-                        <span class="match-sub"> · ${m.pitch_number}</span>
-                    </div>
-                    <div class="match-right">
-                        <span class="score-pill">${m.score1}-${m.score2}</span>
-                        <span class="status-tag ${isDone ? 'st-done' : 'st-live'}">${isDone ? 'منتهية' : 'جارية'}</span>
-                        <button class="btn-del" onclick="deleteMatch(${m.id})">✕</button>
-                    </div>
-                </div>`;
+            </div>`;
+        }).join('');
+    }
+
+    async function loadState() {
+        const res = await fetch('/api/state');
+        const data = await res.json();
+        currentBrackets = data.brackets || [];
+        renderBracketSelect();
+        renderBrackets();
+    }
+
+    function exportBackup() {
+        window.location.href = "/api/tournament/export";
+    }
+
+    async function importBackup(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            const res = await fetch('/api/tournament/import', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(parsed)
             });
-            html += `</div></div>`;
+            if (!res.ok) {
+                alert("تعذر استرجاع الملف.");
+                return;
+            }
+            alert("تم استرجاع النسخة بنجاح.");
+            location.reload();
+        } catch (err) {
+            alert("ملف غير صالح.");
+        } finally {
+            event.target.value = "";
         }
-        container.innerHTML = html;
     }
 
-    async function loadMatches() {
-        const res = await fetch('/api/matches');
-        latestMatches = await res.json();
-        renderBoard();
+    async function resetTournament() {
+        if (!confirm("هل أنت متأكد من تصفير الدورة؟")) return;
+        const keepTeams = confirm("إبقاء قائمة الثلاثيات؟ (موافق = إبقاء الثلاثيات | إلغاء = مسح الكل)");
+        await fetch('/api/tournament/reset', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ keep_teams: keepTeams })
+        });
+        location.reload();
     }
 
-    loadMatches();
-    setInterval(loadMatches, 3000);
+    loadState();
+    setInterval(loadState, 3000);
 </script>
 </body>
 </html>

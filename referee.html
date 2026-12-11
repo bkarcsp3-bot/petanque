@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>واجهة الحكم - دورة الكرة الحديدية</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: white; margin: 0; padding: 12px; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: white; margin: 0; padding: 12px; min-height: 100vh; display: flex; flex-direction: column; box-sizing: border-box; }
         .top-bar { background: #1e293b; padding: 12px; border-radius: 10px; text-align: center; margin-bottom: 12px; border-bottom: 3px solid #38bdf8; }
         .filter-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
         select, input { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1rem; box-sizing: border-box; }
@@ -22,6 +22,8 @@
         .actions { display: flex; gap: 8px; margin-top: 10px; }
         .btn-save { flex: 2; background: #0284c7; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; }
         .btn-finish { flex: 1; background: #16a34a; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        #refMatches { flex: 1; }
+        .app-footer { margin-top: 16px; padding: 8px 12px; text-align: center; font-size: 0.82rem; color: #94a3b8; background: #1e293b; border: 1px solid #334155; border-radius: 8px; }
     </style>
 </head>
 <body>
@@ -39,6 +41,8 @@
 </div>
 
 <div id="refMatches"></div>
+
+<footer class="app-footer">نظام من اعداد محمدي بكار - الخيثر -البيض</footer>
 
 <script>
     const requiredPin = "{{ pin }}";
@@ -65,7 +69,7 @@
     async function fetchMatches() {
         const res = await fetch('/api/matches');
         const all = await res.json();
-        matchesData = all.filter(m => m.status !== 'منتهية');
+        matchesData = all.filter(m => m.status === 'جارية');
         updatePitchOptions();
 
         const selectedPitch = document.getElementById('pitchFilter').value.trim();
@@ -109,13 +113,22 @@
         const s2 = getMatchScore2(m);
         const newStatus = markFinished ? 'منتهية' : 'جارية';
 
+        let winnerName = "";
+        if (markFinished && s1 === s2) {
+            const pick = prompt(`النتيجة متعادلة (${s1}-${s2}). اكتب اسم الثلاثية الفائزة:\n1: ${m.team1_name}\n2: ${m.team2_name}`);
+            if (pick === "1") winnerName = m.team1_name;
+            else if (pick === "2") winnerName = m.team2_name;
+            else winnerName = (pick || "").trim();
+        }
+
         await fetch(`/api/matches/update/${id}`, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({
                 score1: s1,
                 score2: s2,
-                status: newStatus
+                status: newStatus,
+                winner_name: winnerName
             })
         });
 
@@ -159,7 +172,7 @@
         container.innerHTML = filtered.map(m => `
             <div class="match-card">
                 <div class="meta">
-                    <span>${m.round_name} | <strong>${m.pitch_number}</strong></span>
+                    <span>${m.bracket_name ? m.bracket_name + ' · ' : ''}${m.round_name} | <strong>${m.pitch_number}</strong></span>
                     <span>${m.status}</span>
                 </div>
                 <div class="team-row">

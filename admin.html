@@ -34,10 +34,11 @@
             background: #020617;
             border: 1px solid #38bdf8;
             color: #38bdf8;
-            padding: 6px 12px;
+            padding: 6px 14px;
             border-radius: 8px;
             font-weight: bold;
-            font-size: 0.9rem;
+            font-size: 1.05rem;
+            letter-spacing: 1px;
             direction: ltr;
         }
         .header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -60,7 +61,7 @@
 
         .setup-grid {
             display: grid;
-            grid-template-columns: 1fr 1.5fr;
+            grid-template-columns: 1fr 1.6fr;
             gap: 10px;
             margin-bottom: 10px;
         }
@@ -101,10 +102,10 @@
         }
         .slots-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
             gap: 6px;
             margin-top: 8px;
-            max-height: 170px;
+            max-height: 190px;
             overflow-y: auto;
         }
         .slot-item {
@@ -115,7 +116,7 @@
             font-size: 0.78rem;
         }
         .slot-item label { display: block; color: #94a3b8; margin-bottom: 3px; }
-        .slot-item input { width: 100%; padding: 5px 7px; font-size: 0.8rem; }
+        .slot-item select { width: 100%; padding: 5px 6px; font-size: 0.8rem; }
 
         .board-wrap {
             flex: 1;
@@ -246,14 +247,14 @@
             <button class="btn-primary" onclick="setupBrackets()">إنشاء الجداول</button>
         </div>
         <div style="color:#94a3b8;font-size:0.76rem;margin-top:6px;">
-            مثال: 1 جدول × 8 ثلاثيات يفتح 8 خانات ويولّد ربع النهائي، نصف النهائي، والنهائي تلقائياً.
+            حدد عدد الجداول وعدد الثلاثيات في كل جدول، ثم اختر الثلاثيات من القائمة المحفوظة واحجزها.
         </div>
     </div>
 
     <div class="panel">
-        <div class="panel-title">2. حجز الثلاثيات داخل الجدول المختار</div>
+        <div class="panel-title">2. حجز الثلاثيات من القائمة داخل الجدول المختار</div>
         <div class="row-flex">
-            <select id="bracketSelect" onchange="renderSlotInputs()" style="min-width:140px;"></select>
+            <select id="bracketSelect" onchange="renderSlotInputs(true)" style="min-width:140px;"></select>
             <button class="btn-primary" onclick="reserveTeams()">حجز الثلاثيات وتوليد المقابلات</button>
         </div>
         <div id="slotInputsContainer" class="slots-grid"></div>
@@ -291,64 +292,104 @@
 
     function updateClock() {
         const now = new Date();
-        const dateStr = now.toLocaleDateString('ar-DZ', { year: 'numeric', month: '2-digit', day: '2-digit' });
-        const timeStr = now.toLocaleTimeString('ar-DZ', { hour12: false });
-        document.getElementById('liveClock').innerText = `${dateStr} | ${timeStr}`;
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('liveClock').innerText = `${hh}:${mm}:${ss}`;
     }
     updateClock();
     setInterval(updateClock, 1000);
 
     let currentBrackets = [];
+    let registeredTeams = [];
+    let draftSlotsByBracket = {};
 
-    function renderBracketSelect() {
+    function captureCurrentDraftSlots() {
+        const selId = document.getElementById('bracketSelect').value;
+        if (!selId) return;
+        const selects = [...document.querySelectorAll('.slot-name-select')];
+        if (selects.length) {
+            draftSlotsByBracket[selId] = selects.map(s => s.value);
+        }
+    }
+
+    function renderBracketSelect(forceSlotsRender = false) {
         const sel = document.getElementById('bracketSelect');
         const prev = sel.value;
         sel.innerHTML = currentBrackets.map(b => `<option value="${b.id}">${b.name} (${b.team_count} ثلاثيات)</option>`).join('');
         if (prev && currentBrackets.some(b => String(b.id) === String(prev))) {
             sel.value = prev;
         }
-        renderSlotInputs();
+        renderSlotInputs(forceSlotsRender);
     }
 
-    function renderSlotInputs() {
-        const selId = Number(document.getElementById('bracketSelect').value);
-        const bracket = currentBrackets.find(b => b.id === selId);
+    function renderSlotInputs(forceRebuild = false) {
+        const selId = document.getElementById('bracketSelect').value;
+        const bracket = currentBrackets.find(b => String(b.id) === String(selId));
         const container = document.getElementById('slotInputsContainer');
         if (!bracket) {
             container.innerHTML = '<div style="color:#94a3b8;font-size:0.8rem;">أنشئ جدولاً أولاً من اليمين.</div>';
             return;
         }
+
+        const existingSelects = [...container.querySelectorAll('.slot-name-select')];
+        if (!forceRebuild && existingSelects.length === bracket.slots_count) {
+            return;
+        }
+
+        const draft = draftSlotsByBracket[selId];
         const slots = bracket.slots || [];
-        container.innerHTML = slots.map((name, idx) => `
+        const teamNames = registeredTeams.map(t => t.name);
+
+        container.innerHTML = Array.from({ length: bracket.slots_count }, (_, idx) => {
+            const selectedVal = (draft && draft[idx] !== undefined) ? draft[idx] : (slots[idx] || "");
+            const optionsHtml = ['<option value="">-- اختر ثلاثية --</option>']
+                .concat(teamNames.map(name => {
+                    const safe = name.replace(/"/g, '&quot;');
+                    const isSel = selectedVal === name ? 'selected' : '';
+                    return `<option value="${safe}" ${isSel}>${name}</option>`;
+                }))
+                .join('');
+
+            return `
             <div class="slot-item">
                 <label>خانة #${idx + 1}</label>
-                <input type="text" class="slot-name-input" value="${name.replace(/"/g, '&quot;')}" placeholder="اسم الثلاثية ${idx + 1}">
-            </div>
-        `).join('');
+                <select class="slot-name-select" data-idx="${idx}" onchange="onSlotChange('${selId}')">
+                    ${optionsHtml}
+                </select>
+            </div>`;
+        }).join('');
+    }
+
+    function onSlotChange(bracketId) {
+        const selects = [...document.querySelectorAll('.slot-name-select')];
+        draftSlotsByBracket[bracketId] = selects.map(s => s.value);
     }
 
     async function setupBrackets() {
         const num_brackets = Number(document.getElementById('numBracketsInput').value || 1);
         const teams_per_bracket = Number(document.getElementById('teamsPerBracketInput').value || 8);
+        draftSlotsByBracket = {};
         await fetch('/api/brackets/setup', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({ num_brackets, teams_per_bracket })
         });
-        await loadState();
+        await loadState(true);
     }
 
     async function reserveTeams() {
         const bracketId = Number(document.getElementById('bracketSelect').value);
         if (!bracketId) return;
-        const inputs = [...document.querySelectorAll('.slot-name-input')];
-        const slots = inputs.map(inp => inp.value.trim());
+        const selects = [...document.querySelectorAll('.slot-name-select')];
+        const slots = selects.map(s => s.value.trim());
         await fetch(`/api/brackets/${bracketId}/reserve`, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({ slots })
         });
-        await loadState();
+        delete draftSlotsByBracket[String(bracketId)];
+        await loadState(true);
     }
 
     function renderBrackets() {
@@ -399,11 +440,13 @@
         }).join('');
     }
 
-    async function loadState() {
+    async function loadState(forceSlotsRender = false) {
+        captureCurrentDraftSlots();
         const res = await fetch('/api/state');
         const data = await res.json();
         currentBrackets = data.brackets || [];
-        renderBracketSelect();
+        registeredTeams = data.teams || [];
+        renderBracketSelect(forceSlotsRender);
         renderBrackets();
     }
 
@@ -446,8 +489,8 @@
         location.reload();
     }
 
-    loadState();
-    setInterval(loadState, 3000);
+    loadState(true);
+    setInterval(() => loadState(false), 3000);
 </script>
 </body>
 </html>

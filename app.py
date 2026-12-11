@@ -250,29 +250,28 @@ def sync_matches_from_brackets(data):
 
 def assign_team_to_target_match(tm, target_slot, team_name):
     team_name = (team_name or "").strip()
-    if not team_name or tm.get("status") == "منتهية":
+    if not team_name:
         return
 
     t1 = (tm.get("team1_name") or "").strip()
     t2 = (tm.get("team2_name") or "").strip()
-    if team_name in (t1, t2):
-        return
 
     if target_slot == 1:
-        if not t1:
+        if not t1 or t1 == team_name:
             tm["team1_name"] = team_name
-        elif not t2:
+        elif not t2 or t2 == team_name:
             tm["team2_name"] = team_name
     elif target_slot == 2:
-        if not t2:
+        if not t2 or t2 == team_name:
             tm["team2_name"] = team_name
-        elif not t1:
+        elif not t1 or t1 == team_name:
             tm["team1_name"] = team_name
 
-    if (tm.get("team1_name") or "").strip() and (tm.get("team2_name") or "").strip():
-        tm["status"] = "جارية"
-    else:
-        tm["status"] = "بانتظار الثلاثيات"
+    if tm.get("status") != "منتهية":
+        if (tm.get("team1_name") or "").strip() and (tm.get("team2_name") or "").strip():
+            tm["status"] = "جارية"
+        else:
+            tm["status"] = "بانتظار الثلاثيات"
 
 
 def place_into_round_list(rounds_list, round_idx, match_idx, team_name, slot_override=None):
@@ -339,8 +338,8 @@ def route_match_outcomes(bracket, m, winner_name, loser_name):
 
     elif side == "left_side":
         l_rounds = bracket.get("left_rounds", [])
-        if l_idx + 1 < len(l_rounds):
-            place_into_round_list(l_rounds, l_idx + 1, m_idx, winner_name)
+        if r_idx + 1 < len(l_rounds):
+            place_into_round_list(l_rounds, r_idx + 1, m_idx, winner_name)
         else:
             bracket["qualifier_02"] = winner_name
 

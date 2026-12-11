@@ -180,22 +180,20 @@
         cardButtons.forEach(b => b.disabled = true);
 
         try {
-            let res = null;
-            for (let attempt = 0; attempt < 3; attempt++) {
-                res = await fetch(`/api/matches/update/${id}`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        score1: s1,
-                        score2: s2,
-                        status: newStatus
-                    })
-                });
-                if (res.ok) break;
-            }
+            const res = await fetch(`/api/matches/update/${id}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    score1: s1,
+                    score2: s2,
+                    status: newStatus
+                })
+            });
 
-            if (!res || !res.ok) {
-                showToast("تأخر الاتصال، النقاط محفوظة على شاشتك؛ أعد الضغط.", "err");
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok || data.status === 'error') {
+                showToast(`خطأ (${res.status}): ${data.message || 'فشل الحفظ'}`, "err");
                 return;
             }
 
@@ -215,8 +213,8 @@
                 isInteracting = false;
                 showToast(`تم إرسال النتيجة (${s1} - ${s2}) للأدمن`, "info");
             }
-        } catch (_) {
-            showToast("انقطع الاتصال مؤقتاً، النقاط محفوظة؛ أعد الضغط.", "err");
+        } catch (err) {
+            showToast(`خطأ اتصال: ${err.message || 'تعذر الوصول للخادم'}`, "err");
         } finally {
             delete busyMatches[id];
             const btnsAfter = document.querySelectorAll(`[data-match-btn="${id}"]`);

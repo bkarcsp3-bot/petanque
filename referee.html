@@ -8,7 +8,8 @@
         body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: white; margin: 0; padding: 12px; min-height: 100vh; display: flex; flex-direction: column; box-sizing: border-box; }
         .top-bar { background: #1e293b; padding: 12px; border-radius: 10px; text-align: center; margin-bottom: 12px; border-bottom: 3px solid #38bdf8; position: relative; }
         .btn-refresh-top { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: #334155; color: #fff; border: 1px solid #475569; border-radius: 7px; padding: 6px 10px; font-size: 0.78rem; cursor: pointer; }
-        .toast { background: #0284c7; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; text-align: center; margin-bottom: 10px; display: none; }
+        .toast { background: #15803d; color: #fff; padding: 9px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: bold; text-align: center; margin-bottom: 10px; display: none; }
+        .toast.info { background: #0284c7; }
         .toast.err { background: #b91c1c; }
         .filter-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
         select, input { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1rem; box-sizing: border-box; }
@@ -69,15 +70,15 @@
     let interactTimer = null;
     let toastTimer = null;
 
-    function showToast(msg, isErr = false) {
+    function showToast(msg, kind = 'ok') {
         const box = document.getElementById('toastBox');
         box.textContent = msg;
-        box.className = isErr ? 'toast err' : 'toast';
+        box.className = kind === 'err' ? 'toast err' : (kind === 'info' ? 'toast info' : 'toast');
         box.style.display = 'block';
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
             box.style.display = 'none';
-        }, 2500);
+        }, 2600);
     }
 
     function markInteracting() {
@@ -173,14 +174,6 @@
         const s2 = getMatchScore2(m);
         const newStatus = markFinished ? 'منتهية' : 'جارية';
 
-        let winnerName = "";
-        if (markFinished && s1 === s2) {
-            const pick = prompt(`النتيجة متعادلة (${s1}-${s2}). اكتب 1 لفوز (${m.team1_name}) أو 2 لفوز (${m.team2_name}):`);
-            if (pick === "1") winnerName = m.team1_name;
-            else if (pick === "2") winnerName = m.team2_name;
-            else winnerName = (pick || "").trim();
-        }
-
         busyMatches[id] = true;
         isInteracting = true;
         const cardButtons = document.querySelectorAll(`[data-match-btn="${id}"]`);
@@ -188,22 +181,21 @@
 
         try {
             let res = null;
-            for (let attempt = 0; attempt < 2; attempt++) {
+            for (let attempt = 0; attempt < 3; attempt++) {
                 res = await fetch(`/api/matches/update/${id}`, {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({
                         score1: s1,
                         score2: s2,
-                        status: newStatus,
-                        winner_name: winnerName
+                        status: newStatus
                     })
                 });
                 if (res.ok) break;
             }
 
             if (!res || !res.ok) {
-                showToast("تأخر الاتصال، النقاط محفوظة على شاشتك؛ أعد الضغط.", true);
+                showToast("تأخر الاتصال، النقاط محفوظة على شاشتك؛ أعد الضغط.", "err");
                 return;
             }
 
@@ -216,15 +208,15 @@
                 updatePitchOptions();
                 isInteracting = false;
                 renderMatches();
-                showToast(`تم إنهاء المقابلة (${s1} - ${s2}) وانتقال المتأهل`);
-                await fetchMatches(true);
+                showToast(`تم إنهاء المقابلة (${s1} - ${s2}) بنجاح`, "ok");
+                setTimeout(() => fetchMatches(true), 800);
             } else {
                 m.status = newStatus;
                 isInteracting = false;
-                showToast(`تم إرسال النتيجة (${s1} - ${s2}) للأدمن`);
+                showToast(`تم إرسال النتيجة (${s1} - ${s2}) للأدمن`, "info");
             }
         } catch (_) {
-            showToast("انقطع الاتصال مؤقتاً، النقاط محفوظة؛ أعد الضغط.", true);
+            showToast("انقطع الاتصال مؤقتاً، النقاط محفوظة؛ أعد الضغط.", "err");
         } finally {
             delete busyMatches[id];
             const btnsAfter = document.querySelectorAll(`[data-match-btn="${id}"]`);

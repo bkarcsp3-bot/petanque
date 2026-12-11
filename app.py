@@ -286,7 +286,7 @@ def place_into_round_list(rounds_list, round_idx, match_idx, team_name, slot_ove
         assign_team_to_target_match(matches_in_round[target_match_idx], target_slot, team_name)
 
 
-def resolve_winner_and_loser(m, s1, s2, chosen_winner=""):
+def resolve_winner_and_loser(m, s1, s2):
     t1 = (m.get("team1_name") or "").strip()
     t2 = (m.get("team2_name") or "").strip()
 
@@ -295,14 +295,7 @@ def resolve_winner_and_loser(m, s1, s2, chosen_winner=""):
     if not t2 and t1:
         return t1, ""
 
-    if s1 > s2:
-        return t1, t2
-    if s2 > s1:
-        return t2, t1
-
-    if chosen_winner == t1:
-        return t1, t2
-    if chosen_winner == t2:
+    if int(s2) > int(s1):
         return t2, t1
     return t1, t2
 
@@ -552,7 +545,6 @@ def update_match(match_id):
         s1 = int(payload.get("score1", 0))
         s2 = int(payload.get("score2", 0))
         status = str(payload.get("status", "جارية")).strip()
-        chosen_winner = str(payload.get("winner_name") or "").strip()
 
         for b in data.get("brackets", []):
             for m in iter_all_bracket_matches(b):
@@ -561,7 +553,7 @@ def update_match(match_id):
                     m["score2"] = s2
                     m["status"] = status
                     if status == "منتهية":
-                        winner, loser = resolve_winner_and_loser(m, s1, s2, chosen_winner)
+                        winner, loser = resolve_winner_and_loser(m, s1, s2)
                         m["winner_name"] = winner
                         m["loser_name"] = loser
                         route_match_outcomes(b, m, winner, loser)
@@ -578,7 +570,7 @@ def update_match(match_id):
                     m["score2"] = s2
                     m["status"] = status
                     if status == "منتهية":
-                        winner, loser = resolve_winner_and_loser(m, s1, s2, chosen_winner)
+                        winner, loser = resolve_winner_and_loser(m, s1, s2)
                         m["winner_name"] = winner
                         m["loser_name"] = loser
                         route_knockout_outcome(ko, m, winner)

@@ -204,11 +204,30 @@
             font-weight: 800;
             padding: 5px 8px;
             border-radius: 8px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .col-header.right-h { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
         .col-header.center-h { background: #eff6ff; color: #1e3a8a; border: 1px solid #93c5fd; }
         .col-header.left-h { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+
+        .side-winner-box {
+            margin-bottom: 10px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            text-align: center;
+        }
+        .side-winner-box.right-w {
+            background: #ecfdf5;
+            border: 1.5px solid #16a34a;
+            color: #14532d;
+        }
+        .side-winner-box.left-w {
+            background: #fef2f2;
+            border: 1.5px solid #dc2626;
+            color: #7f1d1d;
+        }
 
         .center-list {
             display: flex;
@@ -426,7 +445,7 @@
                 <button class="btn-primary" onclick="setupBrackets()">إنشاء الجداول</button>
             </div>
             <div style="color:#94a3b8;font-size:0.76rem;margin-top:6px;">
-                الوسط للمواجهات، اليمين للفائزين نحو (01)، واليسار للخاسرين نحو (02).
+                الوسط للمواجهات، والجانبان يمين ويسار بالتناوب نحو (01) و (02).
             </div>
         </div>
 
@@ -742,6 +761,18 @@
         </div>`;
     }
 
+    function getSideCurrentWinner(rounds, fallbackQualifier) {
+        if (fallbackQualifier) return fallbackQualifier;
+        if (!rounds || !rounds.length) return "";
+        for (let r = rounds.length - 1; r >= 0; r--) {
+            const ms = rounds[r].matches || [];
+            for (let i = ms.length - 1; i >= 0; i--) {
+                if (ms[i].winner_name) return ms[i].winner_name;
+            }
+        }
+        return "";
+    }
+
     function renderBrackets() {
         const container = document.getElementById('bracketsContainer');
         if (!currentBrackets.length) {
@@ -749,7 +780,11 @@
             return;
         }
 
-        container.innerHTML = currentBrackets.map(b => `
+        container.innerHTML = currentBrackets.map(b => {
+            const rightWinner = getSideCurrentWinner(b.right_rounds, b.qualifier_01);
+            const leftWinner = getSideCurrentWinner(b.left_rounds, b.qualifier_02);
+
+            return `
             <div class="tree-sheet">
                 <div class="tree-sheet-header">
                     <div class="tree-sheet-title">${b.name}</div>
@@ -758,7 +793,8 @@
 
                 <div class="tree-main-grid">
                     <div>
-                        <div class="col-header right-h">مسار الفائزين (يمين ← 01)</div>
+                        <div class="col-header right-h">جهة اليمين (← 01)</div>
+                        <div class="side-winner-box right-w">فائز جهة اليمين: ${rightWinner || 'بانتظار الحسم'}</div>
                         ${renderSideRoundsGrid(b.right_rounds, 'right')}
                         <div class="qual-box-01">01 : ${b.qualifier_01 || 'بانتظار المتأهل'}</div>
                     </div>
@@ -771,13 +807,14 @@
                     </div>
 
                     <div>
-                        <div class="col-header left-h">مسار الخاسرين (يسار → 02)</div>
+                        <div class="col-header left-h">جهة اليسار (→ 02)</div>
+                        <div class="side-winner-box left-w">فائز جهة اليسار: ${leftWinner || 'بانتظار الحسم'}</div>
                         ${renderSideRoundsGrid(b.left_rounds, 'left')}
                         <div class="qual-box-02">02 : ${b.qualifier_02 || 'بانتظار المتأهل'}</div>
                     </div>
                 </div>
-            </div>
-        `).join('');
+            </div>`;
+        }).join('');
     }
 
     function renderKnockoutBoard() {

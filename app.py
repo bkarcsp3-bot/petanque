@@ -286,6 +286,27 @@ def place_into_round_list(rounds_list, round_idx, match_idx, team_name, slot_ove
         assign_team_to_target_match(matches_in_round[target_match_idx], target_slot, team_name)
 
 
+def resolve_winner_and_loser(m, s1, s2, chosen_winner=""):
+    t1 = (m.get("team1_name") or "").strip()
+    t2 = (m.get("team2_name") or "").strip()
+
+    if not t1 and t2:
+        return t2, ""
+    if not t2 and t1:
+        return t1, ""
+
+    if s1 > s2:
+        return t1, t2
+    if s2 > s1:
+        return t2, t1
+
+    if chosen_winner == t1:
+        return t1, t2
+    if chosen_winner == t2:
+        return t2, t1
+    return t1, t2
+
+
 def route_match_outcomes(bracket, m, winner_name, loser_name):
     side = m.get("side")
     r_idx = int(m.get("round_index", 0))
@@ -525,69 +546,50 @@ def setup_knockout():
 
 @app.route('/api/matches/update/<int:match_id>', methods=['POST'])
 def update_match(match_id):
-    payload = request.get_json(silent=True) or {}
-    data = load_data()
-    s1 = int(payload.get("score1", 0))
-    s2 = int(payload.get("score2", 0))
-    status = payload.get("status", "جارية")
-    chosen_winner = (payload.get("winner_name") or "").strip()
+    try:
+        payload = request.get_json(silent=True) or {}
+        data = load_data()
+        s1 = int(payload.get("score1", 0))
+        s2 = int(payload.get("score2", 0))
+        status = str(payload.get("status", "جارية")).strip()
+        chosen_winner = str(payload.get("winner_name") or "").strip()
 
-    for b in data.get("brackets", []):
-        for m in iter_all_bracket_matches(b):
-            if m["id"] == match_id:
-                m["score1"] = s1
-                m["score2"] = s2
-                m["status"] = status
-                if status == "منتهية":
-                    t1 = (m.get("team1_name") or "").strip()
-                    t2 = (m.get("team2_name") or "").strip()
-                    if s1 > s2:
-                        winner = t1
-                        loser = t2
-                    elif s2 > s1:
-                        winner = t2
-                        loser = t1
-                    else:
-                        winner = chosen_winner if chosen_winner in (t1, t2) else t1
-                        loser = t2 if winner == t1 else t1
+        for b in data.get("brackets", []):
+            for m in iter_all_bracket_matches(b):
+                if int(m.get("id")) == int(match_id):
+                    m["score1"] = s1
+                    m["score2"] = s2
+                    m["status"] = status
+                    if status == "منتهية":
+                        winner, loser = resolve_winner_and_loser(m, s1, s2, chosen_winner)
+                        m["winner_name"] = winner
+                        m["loser_name"] = loser
+                        route_match_outcomes(b, m, winner, loser)
 
-                    m["winner_name"] = winner
-                    m["loser_name"] = loser
-                    route_match_outcomes(b, m, winner, loser)
+                    sync_matches_from_brackets(data)
+                    save_data(data)
+                    return jsonify({"status": "ok", "score1": s1, "score2": s2, "match_status": m["status"]})
 
-                sync_matches_from_brackets(data)
-                save_data(data)
-                return jsonify({"status": "ok", "score1": s1, "score2": s2, "match_status": m["status"]})
+        ko = data.get("knockout") or {}
+        for r in ko.get("rounds", []):
+            for m in r.get("matches", []):
+                if int(m.get("id")) == int(match_id):
+                    m["score1"] = s1
+                    m["score2"] = s2
+                    m["status"] = status
+                    if status == "منتهية":
+                        winner, loser = resolve_winner_and_loser(m, s1, s2, chosen_winner)
+                        m["winner_name"] = winner
+                        m["loser_name"] = loser
+                        route_knockout_outcome(ko, m, winner)
 
-    ko = data.get("knockout") or {}
-    for r in ko.get("rounds", []):
-        for m in r.get("matches", []):
-            if m["id"] == match_id:
-                m["score1"] = s1
-                m["score2"] = s2
-                m["status"] = status
-                if status == "منتهية":
-                    t1 = (m.get("team1_name") or "").strip()
-                    t2 = (m.get("team2_name") or "").strip()
-                    if s1 > s2:
-                        winner = t1
-                        loser = t2
-                    elif s2 > s1:
-                        winner = t2
-                        loser = t1
-                    else:
-                        winner = chosen_winner if chosen_winner in (t1, t2) else t1
-                        loser = t2 if winner == t1 else t1
+                    sync_matches_from_brackets(data)
+                    save_data(data)
+                    return jsonify({"status": "ok", "score1": s1, "score2": s2, "match_status": m["status"]})
 
-                    m["winner_name"] = winner
-                    m["loser_name"] = loser
-                    route_knockout_outcome(ko, m, winner)
-
-                sync_matches_from_brackets(data)
-                save_data(data)
-                return jsonify({"status": "ok", "score1": s1, "score2": s2, "match_status": m["status"]})
-
-    return jsonify({"status": "error", "message": "المقابلة غير موجودة"}), 404
+        return jsonify({"status": "error", "message": "المقابلة غير موجودة"}), 404
+    except Exception as e:
+        return jsonify({"status": "error", "message": f"خطأ أثناء التحديث: {e}"}), 500
 
 
 @app.route('/api/tournament/reset', methods=['POST'])

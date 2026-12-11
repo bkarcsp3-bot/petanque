@@ -251,29 +251,18 @@ def sync_matches_from_brackets(data):
 def assign_team_to_target_match(tm, target_slot, team_name):
     if not team_name:
         return
-    prev_t1 = (tm.get("team1_name") or "").strip()
-    prev_t2 = (tm.get("team2_name") or "").strip()
+    if tm.get("status") == "منتهية":
+        return
 
-    changed = False
-    if target_slot == 1 and prev_t1 != team_name:
+    if target_slot == 1:
         tm["team1_name"] = team_name
-        changed = True
-    elif target_slot == 2 and prev_t2 != team_name:
+    elif target_slot == 2:
         tm["team2_name"] = team_name
-        changed = True
-
-    if changed and tm.get("status") != "منتهية":
-        tm["score1"] = 0
-        tm["score2"] = 0
-        tm["winner_name"] = ""
-        tm["loser_name"] = ""
 
     if (tm.get("team1_name") or "").strip() and (tm.get("team2_name") or "").strip():
-        if tm.get("status") != "منتهية":
-            tm["status"] = "جارية"
+        tm["status"] = "جارية"
     else:
-        if tm.get("status") != "منتهية":
-            tm["status"] = "بانتظار الثلاثيات"
+        tm["status"] = "بانتظار الثلاثيات"
 
 
 def place_into_round_list(rounds_list, round_idx, match_idx, team_name):
@@ -286,6 +275,22 @@ def place_into_round_list(rounds_list, round_idx, match_idx, team_name):
         assign_team_to_target_match(matches_in_round[target_match_idx], target_slot, team_name)
 
 
+def place_loser_into_left_bracket(bracket, loser_name):
+    if not loser_name:
+        return
+    left_rounds = bracket.get("left_rounds", [])
+    for r in left_rounds:
+        for lm in r.get("matches", []):
+            if lm.get("status") == "منتهية":
+                continue
+            if not (lm.get("team1_name") or "").strip():
+                assign_team_to_target_match(lm, 1, loser_name)
+                return
+            if not (lm.get("team2_name") or "").strip():
+                assign_team_to_target_match(lm, 2, loser_name)
+                return
+
+
 def route_match_outcomes(bracket, m, winner_name, loser_name):
     side = m.get("side")
     r_idx = int(m.get("round_index", 0))
@@ -294,21 +299,11 @@ def route_match_outcomes(bracket, m, winner_name, loser_name):
     if side == "main":
         right_rounds = bracket.get("right_rounds", [])
         if right_rounds:
-            rm_list = right_rounds[0].get("matches", [])
-            if (m_idx // 2) < len(rm_list):
-                target_slot = 1 if (m_idx % 2 == 0) else 2
-                assign_team_to_target_match(rm_list[m_idx // 2], target_slot, winner_name)
+            place_into_round_list(right_rounds, 0, m_idx, winner_name)
         else:
             bracket["qualifier_01"] = winner_name
 
-        left_rounds = bracket.get("left_rounds", [])
-        if left_rounds:
-            lm_list = left_rounds[0].get("matches", [])
-            if (m_idx // 2) < len(lm_list):
-                target_slot = 1 if (m_idx % 2 == 0) else 2
-                assign_team_to_target_match(lm_list[m_idx // 2], target_slot, loser_name)
-        else:
-            bracket["qualifier_02"] = loser_name
+        place_loser_into_left_bracket(bracket, loser_name)
 
     elif side == "right_winners":
         r_rounds = bracket.get("right_rounds", [])
@@ -316,6 +311,7 @@ def route_match_outcomes(bracket, m, winner_name, loser_name):
             place_into_round_list(r_rounds, r_idx + 1, m_idx, winner_name)
         else:
             bracket["qualifier_01"] = winner_name
+        place_loser_into_left_bracket(bracket, loser_name)
 
     elif side == "left_losers":
         l_rounds = bracket.get("left_rounds", [])
@@ -366,6 +362,15 @@ def referee_panel():
         return render_template('referee.html', pin=REFEREE_PIN)
     except Exception as e:
         return f"خطأ في واجهة الحكم: {e}", 500
+
+
+@app.route('/results')
+@app.route('/board')
+def results_viewer():
+    try:
+        return render_template('viewer.html')
+    except Exception as e:
+        return f"خطأ في شاشة عرض النتائج: {e}", 500
 
 
 @app.route('/api/state', methods=['GET'])

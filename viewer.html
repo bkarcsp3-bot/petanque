@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نتائج الدورة - شاشة عرض الثلاثيات (بلدية الخيثر)</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 12px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .topbar {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-bottom: 3px solid #22c55e;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .topbar h1 { margin: 0; font-size: 1.1rem; }
+        .topbar p { margin: 2px 0 0; font-size: 0.8rem; color: #94a3b8; }
+        .status-pill {
+            background: #052e16;
+            color: #4ade80;
+            border: 1px solid #166534;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .filters-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            align-items: center;
+        }
+        select, input {
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 0.9rem;
+        }
+        .btn-clear {
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #334155;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .section-block {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .section-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #38bdf8;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .brackets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 12px;
+        }
+        .group-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 11px;
+        }
+        .group-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 7px;
+            margin-bottom: 9px;
+        }
+        .group-name { font-weight: 800; font-size: 0.98rem; color: #f8fafc; }
+        .group-sub { font-size: 0.76rem; color: #94a3b8; }
+
+        .qual-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 9px;
+        }
+        .q1 {
+            background: #052e16;
+            border: 1px solid #16a34a;
+            color: #bbf7d0;
+            border-radius: 7px;
+            padding: 5px 8px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        .q2 {
+            background: #450a0a;
+            border: 1px solid #dc2626;
+            color: #fecaca;
+            border-radius: 7px;
+            padding: 5px 8px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .match-row {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 7px 9px;
+            margin-bottom: 6px;
+        }
+        .match-row:last-child { margin-bottom: 0; }
+        .match-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+        .badge-live { color: #38bdf8; font-weight: bold; }
+        .badge-done { color: #4ade80; font-weight: bold; }
+        .badge-wait { color: #94a3b8; }
+
+        .team-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 7px;
+            border-radius: 6px;
+            background: #0f172a;
+            font-size: 0.84rem;
+            margin-bottom: 3px;
+        }
+        .team-line:last-child { margin-bottom: 0; }
+        .team-line.win {
+            background: #052e16;
+            border: 1px solid #22c55e;
+            color: #dcfce7;
+            font-weight: bold;
+        }
+        .team-line.highlight-team {
+            outline: 2px solid #facc15;
+        }
+        .score-num {
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 1px 7px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .ko-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 10px;
+        }
+        .ko-col {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 9px;
+            padding: 9px;
+        }
+        .ko-col-title {
+            background: #5b21b6;
+            color: #fff;
+            padding: 5px 8px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.84rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .champion-box {
+            margin-top: 10px;
+            background: #052e16;
+            border: 2px solid #22c55e;
+            color: #dcfce7;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: #94a3b8;
+            padding: 20px 10px;
+            font-size: 0.9rem;
+        }
+
+        .app-footer {
+            margin-top: auto;
+            padding: 8px 12px;
+            text-align: center;
+            font-size: 0.82rem;
+            color: #94a3b8;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div>
+        <h1>لوحة نتائج الثلاثيات - دورة الكرة الحديدية بلدية الخيثر</h1>
+        <p>شاشة عرض مباشرة للقراءة فقط — تحديث تلقائي للنتائج</p>
+    </div>
+    <div class="status-pill">عرض مباشر فقط</div>
+</div>
+
+<div class="filters-card">
+    <select id="groupFilter" onchange="renderAll()">
+        <option value="">كل المجموعات / الجداول</option>
+    </select>
+    <input type="text" id="teamFilter" placeholder="ابحث باسم ثلاثية (مثال: الخيثر، البيض...)" oninput="renderAll()">
+    <select id="statusFilter" onchange="renderAll()">
+        <option value="">كل الحالات</option>
+        <option value="جارية">المقابلات الجارية</option>
+        <option value="منتهية">المقابلات المنتهية</option>
+        <option value="بانتظار الثلاثيات">بانتظار الثلاثيات</option>
+    </select>
+    <button class="btn-clear" onclick="clearFilters()">إعادة ضبط التصفية</button>
+</div>
+
+<div class="section-block">
+    <div class="section-title">
+        <span>نتائج دور المجموعات</span>
+        <span id="matchesCountLabel" style="font-size:0.8rem;color:#94a3b8;">0 مقابلة معروضة</span>
+    </div>
+    <div id="groupsView" class="brackets-grid">جاري تحميل النتائج...</div>
+</div>
+
+<div id="knockoutSection" class="section-block" style="display:none;">
+    <div class="section-title">
+        <span>الدور الثاني (الإقصائيات)</span>
+    </div>
+    <div id="knockoutView"></div>
+</div>
+
+<footer class="app-footer">نظام من اعداد محمدي بكار - الخيثر -البيض</footer>
+
+<script>
+    let stateData = { brackets: [], knockout: { enabled: false, rounds: [], champion: "" } };
+
+    function clearFilters() {
+        document.getElementById('groupFilter').value = "";
+        document.getElementById('teamFilter').value = "";
+        document.getElementById('statusFilter').value = "";
+        renderAll();
+    }
+
+    function updateGroupFilterOptions() {
+        const sel = document.getElementById('groupFilter');
+        const prev = sel.value;
+        const brackets = stateData.brackets || [];
+        sel.innerHTML = '<option value="">كل المجموعات / الجداول</option>' +
+            brackets.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+        if (brackets.some(b => String(b.id) === String(prev))) {
+            sel.value = prev;
+        }
+    }
+
+    function collectBracketMatches(b) {
+        const list = [];
+        (b.main_matches || []).forEach(m => list.push(m));
+        (b.right_rounds || []).forEach(r => (r.matches || []).forEach(m => list.push(m)));
+        (b.left_rounds || []).forEach(r => (r.matches || []).forEach(m => list.push(m)));
+        return list;
+    }
+
+    function matchMatchesFilters(m, teamQuery, statusVal) {
+        const t1 = (m.team1_name || '').toLowerCase();
+        const t2 = (m.team2_name || '').toLowerCase();
+        const q = teamQuery.trim().toLowerCase();
+        const teamOk = !q || t1.includes(q) || t2.includes(q);
+        const statusOk = !statusVal || (m.status || '') === statusVal;
+        return teamOk && statusOk;
+    }
+
+    function renderMatchCard(m, teamQuery) {
+        const q = teamQuery.trim().toLowerCase();
+        const t1 = m.team1_name || 'بانتظار الثلاثية...';
+        const t2 = m.team2_name || 'بانتظار الثلاثية...';
+        const w = m.winner_name || '';
+
+        const t1Win = Boolean(w && w === m.team1_name);
+        const t2Win = Boolean(w && w === m.team2_name);
+        const t1Hi = Boolean(q && (m.team1_name || '').toLowerCase().includes(q));
+        const t2Hi = Boolean(q && (m.team2_name || '').toLowerCase().includes(q));
+
+        let stClass = 'badge-wait';
+        if (m.status === 'جارية') stClass = 'badge-live';
+        else if (m.status === 'منتهية') stClass = 'badge-done';
+
+        return `
+        <div class="match-row">
+            <div class="match-meta">
+                <span>${m.round_name || ''} · ${m.pitch_number || ''}</span>
+                <span class="${stClass}">${m.status || ''}</span>
+            </div>
+            <div class="team-line ${t1Win ? 'win' : ''} ${t1Hi ? 'highlight-team' : ''}">
+                <span>${t1Win ? '✓ ' : ''}${t1}</span>
+                <span class="score-num">${m.score1 ?? 0}</span>
+            </div>
+            <div class="team-line ${t2Win ? 'win' : ''} ${t2Hi ? 'highlight-team' : ''}">
+                <span>${t2Win ? '✓ ' : ''}${t2}</span>
+                <span class="score-num">${m.score2 ?? 0}</span>
+            </div>
+        </div>`;
+    }
+
+    function renderAll() {
+        const groupId = document.getElementById('groupFilter').value;
+        const teamQuery = document.getElementById('teamFilter').value;
+        const statusVal = document.getElementById('statusFilter').value;
+
+        const container = document.getElementById('groupsView');
+        const brackets = (stateData.brackets || []).filter(b => !groupId || String(b.id) === String(groupId));
+
+        if (!brackets.length) {
+            container.innerHTML = '<div class="empty-msg">لا توجد مجموعات منشأة حالياً.</div>';
+            document.getElementById('matchesCountLabel').innerText = '0 مقابلة معروضة';
+            return;
+        }
+
+        let totalShownMatches = 0;
+        const cardsHtml = [];
+
+        brackets.forEach(b => {
+            const allM = collectBracketMatches(b);
+            const filteredM = allM.filter(m => matchMatchesFilters(m, teamQuery, statusVal));
+            if ((teamQuery.trim() || statusVal) && !filteredM.length) {
+                return;
+            }
+            totalShownMatches += filteredM.length;
+
+            cardsHtml.push(`
+            <div class="group-card">
+                <div class="group-head">
+                    <span class="group-name">${b.name}</span>
+                    <span class="group-sub">${b.team_count} ثلاثيات · ${filteredM.length} مقابلة</span>
+                </div>
+                <div class="qual-strip">
+                    <div class="q1">01 : ${b.qualifier_01 || 'بانتظار المتأهل'}</div>
+                    <div class="q2">02 : ${b.qualifier_02 || 'بانتظار المتأهل'}</div>
+                </div>
+                <div>
+                    ${filteredM.length
+                        ? filteredM.map(m => renderMatchCard(m, teamQuery)).join('')
+                        : '<div class="empty-msg">لا توجد مقابلات مطابقة.</div>'}
+                </div>
+            </div>`);
+        });
+
+        container.innerHTML = cardsHtml.length
+            ? cardsHtml.join('')
+            : '<div class="empty-msg">لا توجد نتائج مطابقة للتصفية الحالية.</div>';
+
+        document.getElementById('matchesCountLabel').innerText = `${totalShownMatches} مقابلة معروضة`;
+        renderKnockout(teamQuery, statusVal);
+    }
+
+    function renderKnockout(teamQuery, statusVal) {
+        const ko = stateData.knockout || {};
+        const sec = document.getElementById('knockoutSection');
+        const view = document.getElementById('knockoutView');
+        const rounds = ko.rounds || [];
+
+        if (!ko.enabled || !rounds.length) {
+            sec.style.display = 'none';
+            return;
+        }
+        sec.style.display = 'block';
+
+        const champHtml = ko.champion
+            ? `<div class="champion-box">بطل الدورة: ${ko.champion}</div>`
+            : '';
+
+        view.innerHTML = `
+            <div class="ko-grid">
+                ${rounds.map(r => {
+                    const ms = (r.matches || []).filter(m => matchMatchesFilters(m, teamQuery, statusVal));
+                    return `
+                    <div class="ko-col">
+                        <div class="ko-col-title">${r.round_name}</div>
+                        ${ms.length
+                            ? ms.map(m => renderMatchCard(m, teamQuery)).join('')
+                            : '<div class="empty-msg">لا توجد مقابلات في هذا الدور.</div>'}
+                    </div>`;
+                }).join('')}
+            </div>
+            ${champHtml}
+        `;
+    }
+
+    async function pollState() {
+        try {
+            const res = await fetch('/api/state', { cache: 'no-store' });
+            if (!res.ok) return;
+            stateData = await res.json();
+            updateGroupFilterOptions();
+            renderAll();
+        } catch (_) {}
+    }
+
+    pollState();
+    setInterval(pollState, 4000);
+</script>
+</body>
+</html>

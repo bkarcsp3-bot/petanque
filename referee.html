@@ -121,7 +121,7 @@
             else winnerName = (pick || "").trim();
         }
 
-        await fetch(`/api/matches/update/${id}`, {
+        const res = await fetch(`/api/matches/update/${id}`, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({
@@ -132,13 +132,17 @@
             })
         });
 
+        if (!res.ok) {
+            alert("حدث خطأ أثناء حفظ النتيجة، أعد المحاولة.");
+            return;
+        }
+
         m.score1 = s1;
         m.score2 = s2;
         delete pendingScores[id];
 
         if (markFinished) {
-            matchesData = matchesData.filter(x => x.id !== id);
-            updatePitchOptions();
+            await fetchMatches();
             renderMatches();
         } else {
             m.status = newStatus;

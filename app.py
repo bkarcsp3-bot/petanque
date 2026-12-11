@@ -1,5 +1,4 @@
 import json
-import math
 import os
 from flask import Flask, render_template, request, jsonify, redirect, url_for, Response
 
@@ -157,58 +156,76 @@ def sync_matches_from_brackets(data):
         for m in iter_all_bracket_matches(b):
             t1 = (m.get("team1_name") or "").strip()
             t2 = (m.get("team2_name") or "").strip()
-            if t1 and t2:
-                if m.get("status") == "بانتظار الثلاثيات":
-                    m["status"] = "جارية"
+            if m.get("status") == "منتهية":
+                flat.append(m)
+            elif t1 and t2:
+                m["status"] = "جارية"
                 flat.append(m)
             else:
-                if m.get("status") != "منتهية":
-                    m["status"] = "بانتظار الثلاثيات"
+                m["status"] = "بانتظار الثلاثيات"
+                flat.append(m)
     data["matches"] = flat
 
 
+def assign_team_to_target_match(tm, target_slot, team_name):
+    if not team_name:
+        return
+    prev_t1 = (tm.get("team1_name") or "").strip()
+    prev_t2 = (tm.get("team2_name") or "").strip()
+
+    if target_slot == 1 and prev_t1 != team_name:
+        tm["team1_name"] = team_name
+        tm["score1"] = 0
+        tm["score2"] = 0
+        tm["winner_name"] = ""
+        tm["loser_name"] = ""
+        tm["status"] = "بانتظار الثلاثيات"
+    elif target_slot == 2 and prev_t2 != team_name:
+        tm["team2_name"] = team_name
+        tm["score1"] = 0
+        tm["score2"] = 0
+        tm["winner_name"] = ""
+        tm["loser_name"] = ""
+        tm["status"] = "بانتظار الثلاثيات"
+
+    if (tm.get("team1_name") or "").strip() and (tm.get("team2_name") or "").strip():
+        if tm.get("status") != "منتهية":
+            tm["status"] = "جارية"
+
+
 def place_into_round_list(rounds_list, round_idx, match_idx, team_name):
-    if not team_name or round_idx >= len(rounds_list):
+    if not team_name or round_idx < 0 or round_idx >= len(rounds_list):
         return
     target_match_idx = match_idx // 2
     target_slot = 1 if (match_idx % 2 == 0) else 2
     matches_in_round = rounds_list[round_idx].get("matches", [])
     if target_match_idx < len(matches_in_round):
-        tm = matches_in_round[target_match_idx]
-        if target_slot == 1:
-            tm["team1_name"] = team_name
-        else:
-            tm["team2_name"] = team_name
-        if tm["team1_name"] and tm["team2_name"] and tm["status"] == "بانتظار الثلاثيات":
-            tm["status"] = "جارية"
+        assign_team_to_target_match(matches_in_round[target_match_idx], target_slot, team_name)
 
 
 def route_match_outcomes(bracket, m, winner_name, loser_name):
     side = m.get("side")
-    r_idx = m.get("round_index", 0)
-    m_idx = m.get("match_index", 0)
+    r_idx = int(m.get("round_index", 0))
+    m_idx = int(m.get("match_index", 0))
 
     if side == "main":
-        # الفائز يذهب لليمين (دور 0)، الخاسر يذهب لليسار (دور 0)
-        if bracket.get("right_rounds"):
-            rm = bracket["right_rounds"][0]["matches"][m_idx // 2]
-            if m_idx % 2 == 0:
-                rm["team1_name"] = winner_name
-            else:
-                rm["team2_name"] = winner_name
-            if rm["team1_name"] and rm["team2_name"] and rm["status"] == "بانتظار الثلاثيات":
-                rm["status"] = "جارية"
+        # الفائز يذهب لليمين (دور 0)
+        right_rounds = bracket.get("right_rounds", [])
+        if right_rounds:
+            rm_list = right_rounds[0].get("matches", [])
+            if (m_idx // 2) < len(rm_list):
+                target_slot = 1 if (m_idx % 2 == 0) else 2
+                assign_team_to_target_match(rm_list[m_idx // 2], target_slot, winner_name)
         else:
             bracket["qualifier_01"] = winner_name
 
-        if bracket.get("left_rounds"):
-            lm = bracket["left_rounds"][0]["matches"][m_idx // 2]
-            if m_idx % 2 == 0:
-                lm["team1_name"] = loser_name
-            else:
-                lm["team2_name"] = loser_name
-            if lm["team1_name"] and lm["team2_name"] and lm["status"] == "بانتظار الثلاثيات":
-                lm["status"] = "جارية"
+        # الخاسر يذهب لليسار (دور 0)
+        left_rounds = bracket.get("left_rounds", [])
+        if left_rounds:
+            lm_list = left_rounds[0].get("matches", [])
+            if (m_idx // 2) < len(lm_list):
+                target_slot = 1 if (m_idx % 2 == 0) else 2
+                assign_team_to_target_match(lm_list[m_idx // 2], target_slot, loser_name)
         else:
             bracket["qualifier_02"] = loser_name
 
@@ -336,14 +353,39 @@ def reserve_bracket_teams(bracket_id):
     slots_count = target["slots_count"]
     cleaned_slots = [str(slots_input[i]).strip() if i < len(slots_input) else "" for i in range(slots_count)]
     target["slots"] = cleaned_slots
+    target["qualifier_01"] = ""
+    target["qualifier_02"] = ""
+
+    for r in target.get("right_rounds", []):
+        for rm in r.get("matches", []):
+            rm["team1_name"] = ""
+            rm["team2_name"] = ""
+            rm["score1"] = 0
+            rm["score2"] = 0
+            rm["winner_name"] = ""
+            rm["loser_name"] = ""
+            rm["status"] = "بانتظار الثلاثيات"
+
+    for r in target.get("left_rounds", []):
+        for lm in r.get("matches", []):
+            lm["team1_name"] = ""
+            lm["team2_name"] = ""
+            lm["score1"] = 0
+            lm["score2"] = 0
+            lm["winner_name"] = ""
+            lm["loser_name"] = ""
+            lm["status"] = "بانتظار الثلاثيات"
 
     for m_idx, m in enumerate(target.get("main_matches", [])):
         t1 = cleaned_slots[m_idx * 2] if m_idx * 2 < len(cleaned_slots) else ""
         t2 = cleaned_slots[m_idx * 2 + 1] if m_idx * 2 + 1 < len(cleaned_slots) else ""
         m["team1_name"] = t1
         m["team2_name"] = t2
-        if t1 and t2 and m["status"] == "بانتظار الثلاثيات":
-            m["status"] = "جارية"
+        m["score1"] = 0
+        m["score2"] = 0
+        m["winner_name"] = ""
+        m["loser_name"] = ""
+        m["status"] = "جارية" if (t1 and t2) else "بانتظار الثلاثيات"
 
     sync_matches_from_brackets(data)
     save_data(data)
@@ -366,8 +408,8 @@ def update_match(match_id):
                 m["score2"] = s2
                 m["status"] = status
                 if status == "منتهية":
-                    t1 = m["team1_name"]
-                    t2 = m["team2_name"]
+                    t1 = (m.get("team1_name") or "").strip()
+                    t2 = (m.get("team2_name") or "").strip()
                     if s1 > s2:
                         winner = t1
                         loser = t2
